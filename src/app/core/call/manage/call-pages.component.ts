@@ -1,4 +1,6 @@
 import { Component, Directive, OnDestroy, OnInit, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { CommissionSuggestionsService } from './commission-suggestions.service';
 import { HttpClient } from '@angular/common/http';
 import { switchMap } from 'rxjs/operators';
 import { ConfigService } from '../../config.service';
@@ -457,7 +459,12 @@ export class CallPermissionsComponent extends CallPageBase {
         <div class="card-body row">
           <div class="form-group col-md-2">
             <label for="c-app" class="active" translate>call_manage.commission.appellativo</label>
-            <input id="c-app" type="text" class="form-control" formControlName="jconon_commissione:appellativo">
+            <!-- suggerimenti non vincolanti: si può scrivere qualsiasi appellativo -->
+            <input id="c-app" type="text" class="form-control" formControlName="jconon_commissione:appellativo"
+                   list="c-app-list" autocomplete="off">
+            <datalist id="c-app-list">
+              <option *ngFor="let title of titles$ | async" [value]="title"></option>
+            </datalist>
           </div>
           <div class="form-group col-md-4">
             <label for="c-nome" class="active" translate>call_manage.commission.nome</label>
@@ -482,7 +489,12 @@ export class CallPermissionsComponent extends CallPageBase {
           </div>
           <div class="form-group col-md-4">
             <label for="c-qualifica" class="active" translate>call_manage.commission.qualifica</label>
-            <input id="c-qualifica" type="text" class="form-control" formControlName="jconon_commissione:qualifica">
+            <!-- suggerimenti non vincolanti: si può scrivere qualsiasi qualifica -->
+            <input id="c-qualifica" type="text" class="form-control" formControlName="jconon_commissione:qualifica"
+                   list="c-qualifica-list" autocomplete="off">
+            <datalist id="c-qualifica-list">
+              <option *ngFor="let grade of grades$ | async" [value]="grade"></option>
+            </datalist>
           </div>
           <div class="form-group col-md-4">
             <label for="c-email" class="active" translate>call_manage.commission.email</label>
@@ -543,11 +555,17 @@ export class CallCommissionComponent extends CallPageBase {
   public ruoli = ['A_PRE', 'B_COM', 'C_SEG', 'D_SUP', 'E_DIM'];
   public form: FormGroup;
   public editing: any;
+  /** Suggerimenti per appellativo e qualifica (come nel vecchio frontend). */
+  public titles$: Observable<string[]>;
+  public grades$: Observable<string[]>;
 
   constructor(route: ActivatedRoute, callService: CallService, modalService: ModalService,
               private manageCallService: ManageCallService, private formBuilder: FormBuilder,
-              private translateService: TranslateService, private apiMessageService: ApiMessageService) {
+              private translateService: TranslateService, private apiMessageService: ApiMessageService,
+              suggestions: CommissionSuggestionsService) {
     super(route, callService, modalService);
+    this.titles$ = suggestions.titles();
+    this.grades$ = suggestions.grades();
     this.form = this.formBuilder.group({
       'jconon_commissione:appellativo': [''],
       'jconon_commissione:nome': ['', Validators.required],
