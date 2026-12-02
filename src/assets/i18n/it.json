@@ -1270,6 +1270,7 @@
       "elenco_schede_anonime": "Schede anonime",
       "codice": "Codice Bando",
       "numero_posti": "Numero posti",
+      "area_scientifica": "Area scientifica",
       "descrizione": "Titolo Bando",
       "descrizione_en": "Titolo Bando (Inglese)",
       "descrizione_ridotta": "Descrizione ridotta Bando",
@@ -2746,14 +2747,13 @@
     "call_unknown": "Bando non disponibile",
     "download": "Scarica",
     "sort": {
-      "label": "Ordina per",
       "size": "Dimensione",
       "name": "Nome",
-      "created": "Data di creazione",
-      "type": "Tipo di file (PDF, DOCX, ZIP...)",
-      "asc": "Crescente",
-      "desc": "Decrescente"
+      "created": "Data di creazione"
     },
+    "count": "{{shown}} di {{total}} atti concorsuali",
+    "count_all": "{{total}} atti concorsuali",
+    "count_one": "1 atto concorsuale",
     "none": "Nessun atto concorsuale trovato.",
     "error": "Impossibile caricare gli atti concorsuali."
   }

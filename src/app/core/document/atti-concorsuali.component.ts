@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { FormControl, FormGroup, FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subject, Subscription } from 'rxjs';
@@ -8,6 +8,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AllowableAction } from '../../common/model/allowableaction.enum';
 import { Document } from '../../common/model/document.model';
 import { ModalService } from '../../shared/modal/modal.service';
+import { SortControlComponent, SortOption } from '../../shared/ui/sort-control.component';
 import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.component';
 import { ShowMetadataComponent } from '../../shared/tags/show/show-metadata.component';
 import { ApiMessageService, MessageType } from '../api-message.service';
@@ -28,7 +29,7 @@ import { ManageDocumentComponent } from './manage-document.component';
 @Component({
   selector: 'app-atti-concorsuali',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, SortControlComponent, TranslatePipe],
   template: `
     <nav class="breadcrumb-container pt-3" aria-label="Percorso di navigazione">
       <ol class="breadcrumb p-0 mb-0">
@@ -39,10 +40,7 @@ import { ManageDocumentComponent } from './manage-document.component';
 
     <div class="row row-title pt-3 pb-2">
       <div class="border-bottom border-primary pb-3">
-        <h1 class="h2 text-primary d-flex align-items-center gap-2 mb-1">
-          {{ 'atti_concorsuali.title' | translate }}
-          @if (loaded) { <span class="badge rounded-pill bg-primary">{{ total }}</span> }
-        </h1>
+        <h1 class="h2 text-primary mb-1">{{ 'atti_concorsuali.title' | translate }}</h1>
         <p class="mb-0 text-secondary">{{ 'atti_concorsuali.subtitle' | translate }}</p>
       </div>
     </div>
@@ -53,22 +51,20 @@ import { ManageDocumentComponent } from './manage-document.component';
         <input type="search" [ngModel]="search" (ngModelChange)="onSearch($event)" [ngModelOptions]="{standalone: true}"
                [placeholder]="'atti_concorsuali.search' | translate" [attr.aria-label]="'atti_concorsuali.search' | translate">
       </div>
-      <div class="atti-sort">
-        <label for="atti-order" class="atti-label mb-0">{{ 'atti_concorsuali.sort.label' | translate }}</label>
-        <select id="atti-order" class="form-select form-select-sm" [ngModel]="order" (ngModelChange)="onOrder($event)"
-                [ngModelOptions]="{standalone: true}">
-          @for (option of orders; track option.value) {
-            <option [value]="option.value">{{ 'atti_concorsuali.sort.' + option.key | translate }}</option>
-          }
-        </select>
-        <button type="button" class="btn btn-outline-primary btn-sm" (click)="toggleDirection()"
-                [attr.aria-label]="'atti_concorsuali.sort.' + direction | translate" [title]="'atti_concorsuali.sort.' + direction | translate">
-          <svg class="icon icon-xs icon-primary me-1" aria-hidden="true">
-            <use [attr.href]="'/bootstrap-italia/dist/svg/sprites.svg#' + (direction === 'asc' ? 'it-arrow-up' : 'it-arrow-down')"></use>
-          </svg>{{ 'atti_concorsuali.sort.' + direction | translate }}
-        </button>
-      </div>
+      <app-sort-control [form]="sortForm" [options]="sortOptions" [inline]="true"></app-sort-control>
     </div>
+
+    @if (loaded && !failed && total > 0) {
+      <p class="atti-count small text-secondary mb-2" aria-live="polite">
+        @if (total === 1) {
+          {{ 'atti_concorsuali.count_one' | translate }}
+        } @else if (items.length < total) {
+          {{ 'atti_concorsuali.count' | translate:{ shown: (items.length | number:'1.0-0':locale), total: (total | number:'1.0-0':locale) } }}
+        } @else {
+          {{ 'atti_concorsuali.count_all' | translate:{ total: (total | number:'1.0-0':locale) } }}
+        }
+      </p>
+    }
 
     @if (!loaded) {
       <div class="d-flex justify-content-center my-4">
@@ -174,8 +170,6 @@ import { ManageDocumentComponent } from './manage-document.component';
   `,
   styles: [`
     .atti-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
-    .atti-sort { display: flex; align-items: center; gap: .5rem; }
-    .atti-sort .form-select { width: auto; }
     .atti-search { display: flex; align-items: center; gap: .4rem; flex: 1; min-width: 14rem; max-width: 32rem; padding: .3rem .6rem;
       border: 1px solid #d9dadb; border-radius: 4px; background: #fff; }
     .atti-search .icon { fill: #5d7083; flex-shrink: 0; }
@@ -202,15 +196,16 @@ export class AttiConcorsualiComponent implements OnInit, OnDestroy {
   public items: AttoConcorsuale[] = [];
   public total = 0;
   public search = '';
-  /** Ordinamento (predefinito: dimensione, dal più grande); il tipo di file ordina per PDF, DOCX, ZIP... */
-  public order = 'cmis:contentStreamLength';
-  public direction: 'asc' | 'desc' = 'desc';
-  public readonly orders = [
-    { key: 'size', value: 'cmis:contentStreamLength' },
-    { key: 'name', value: 'cmis:name' },
-    { key: 'created', value: 'cmis:creationDate' },
-    { key: 'type', value: 'cmis:contentStreamMimeType' }
+  /** Ordinamento (predefinito: dimensione, dal più grande). */
+  public readonly sortOptions: SortOption[] = [
+    { value: 'cmis:contentStreamLength', label: 'atti_concorsuali.sort.size' },
+    { value: 'cmis:name', label: 'atti_concorsuali.sort.name' },
+    { value: 'cmis:creationDate', label: 'atti_concorsuali.sort.created' }
   ];
+  public readonly sortForm = new FormGroup({
+    orderBy: new FormControl('cmis:contentStreamLength'),
+    orderDirection: new FormControl('desc')
+  });
   public loaded = false;
   public failed = false;
   public hasMore = false;
@@ -251,7 +246,13 @@ export class AttiConcorsualiComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscriptions.add(this.search$.pipe(debounceTime(400), distinctUntilChanged()).subscribe(() => this.reload()));
+    this.subscriptions.add(this.sortForm.valueChanges.subscribe(() => this.reload()));
     this.reload();
+  }
+
+  /** Lingua dei numeri (separatore delle migliaia): l'app registra solo i dati italiani, l'inglese è sempre disponibile. */
+  get locale(): string {
+    return this.translate.currentLang === 'en' ? 'en' : 'it';
   }
 
   ngOnDestroy(): void {
@@ -262,16 +263,6 @@ export class AttiConcorsualiComponent implements OnInit, OnDestroy {
   onSearch(value: string): void {
     this.search = value;
     this.search$.next((value || '').trim());
-  }
-
-  onOrder(value: string): void {
-    this.order = value;
-    this.reload();
-  }
-
-  toggleDirection(): void {
-    this.direction = this.direction === 'asc' ? 'desc' : 'asc';
-    this.reload();
   }
 
   /** Riparte dal primo blocco (ricerca cambiata o documento modificato). */
@@ -293,7 +284,8 @@ export class AttiConcorsualiComponent implements OnInit, OnDestroy {
     }
     this.loadingMore = this.loaded;
     const request = this.request;
-    const filters = { name: (this.search || '').trim(), order: this.order, direction: this.direction };
+    const { orderBy, orderDirection } = this.sortForm.value;
+    const filters = { name: (this.search || '').trim(), order: orderBy, direction: orderDirection };
     this.children.attiConcorsuali(this.nextPage, this.pageSize, filters).subscribe((page: AttiConcorsualiPage) => {
       if (request !== this.request) {
         return;

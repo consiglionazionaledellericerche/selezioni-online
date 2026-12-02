@@ -911,7 +911,12 @@
       "elenco_schede_anonime": "Anonymous forms",
       "codice": "Call number",
       "sede": "Reference structure",
-      "numero_posti": "Number of positions"
+      "numero_posti": "Number of positions",
+      "descrizione": "Call title",
+      "requisiti": "Detailed requirements",
+      "struttura_destinataria": "Work location",
+      "profilo": "Profile",
+      "area_scientifica": "Scientific area"
     },
     "jconon_application": {
       "afl_cittadinanza_italiana_lista": "to be in possession of Italian citizenship",
@@ -2303,14 +2308,13 @@
     "call_unknown": "Call not available",
     "download": "Download",
     "sort": {
-      "label": "Sort by",
       "size": "Size",
       "name": "Name",
-      "created": "Creation date",
-      "type": "File type (PDF, DOCX, ZIP...)",
-      "asc": "Ascending",
-      "desc": "Descending"
+      "created": "Creation date"
     },
+    "count": "{{shown}} of {{total}} competition records",
+    "count_all": "{{total}} competition records",
+    "count_one": "1 competition record",
     "none": "No competition records found.",
     "error": "Unable to load the competition records."
   }
