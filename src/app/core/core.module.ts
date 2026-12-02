@@ -1,3 +1,4 @@
+import { LibraryComponent } from './library/library.component';
 import { CallParentComponent } from './call/call-parent.component';
 import { ContentLinksDirective } from './frontoffice/content-links.directive';
 import { ExamSessionsComponent } from './call/manage/exam-sessions.component';
@@ -97,6 +98,7 @@ import { CustomTranslationCompiler } from '../common/helpers/translation-compile
         ManageDocumentComponent,
         DownloadDocumentComponent,
         BadRequestComponent,
+        LibraryComponent,
     ],
     imports: [
         CallParentComponent,

@@ -62,9 +62,19 @@ export class DownloadComponent implements OnInit {
     ).subscribe(response => {
       const disposition = response.headers.get('Content-Disposition') || '';
       const match = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(disposition);
-      this.fileName = match ? decodeURIComponent(match[1] || match[2]) : 'estrazione.xls';
+      // nome dal backend (Content-Disposition), altrimenti quello del link (name), altrimenti in base al tipo di file
+      const linkName = this.route.snapshot.queryParamMap.get('name');
+      this.fileName = match ? decodeURIComponent(match[1] || match[2]) : (linkName || this.defaultName(response.body));
       saveAs(response.body, this.fileName);
       this.state = 'done';
     }, () => this.state = 'error');
+  }
+
+  /** Nome di riserva con l'estensione giusta per il tipo di file. */
+  private defaultName(blob: Blob): string {
+    const type = (blob && blob.type) || '';
+    const extension = type.includes('spreadsheetml') ? 'xlsx' : type.includes('ms-excel') ? 'xls' :
+      type.includes('pdf') ? 'pdf' : type.includes('zip') ? 'zip' : type.includes('csv') ? 'csv' : 'xls';
+    return 'estrazione.' + extension;
   }
 }

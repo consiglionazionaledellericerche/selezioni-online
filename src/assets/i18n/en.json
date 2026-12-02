@@ -1,4 +1,52 @@
 {
+  "cmis:document": "Document",
+  "library": {
+    "menu": "Documents",
+    "menu_info": "Documentation, rankings, three-year activity plan and call templates.",
+    "search": "Search",
+    "apply": "Filter",
+    "reset": "Reset",
+    "upload": "Upload document",
+    "order": "Sort by",
+    "order_options": {
+      "name": "Name",
+      "modified": "Last modified",
+      "created": "Date added",
+      "codice": "Code",
+      "inizio": "Start date",
+      "fine": "End date"
+    },
+    "filter": {
+      "name": "File name",
+      "title": "Title",
+      "description": "Description",
+      "content": "Document content"
+    },
+    "not_found": "The document folder is not available.",
+    "forbidden": "You are not allowed to view these documents.",
+    "login": "Sign in to view these documents.",
+    "manuali": {
+      "menu": "Documentation",
+      "title": "Documentation"
+    },
+    "graduatorie": {
+      "menu": "Rankings",
+      "title": "Rankings",
+      "subtitle": "Current rankings - Permanent positions"
+    },
+    "pta": {
+      "menu": "PTA",
+      "title": "PTA",
+      "subtitle": "Three-year activity plan",
+      "new": "New PTA",
+      "codice": "Code",
+      "descrizione": "Description"
+    },
+    "modelli": {
+      "menu": "Templates",
+      "title": "Templates"
+    }
+  },
   "upload_change": "Change file",
   "F:jconon_call_tdet_pnrr:folder": "Temporary PNRR",
   "F:jconon_call_incarichi_ricerca:folder": "Incarichi di Ricerca",
@@ -581,6 +629,7 @@
       },
       "filter_commissioners": "Search by surname (and name)",
       "filter_rdp": "Search by username",
+      "export": {"button": "Export Excel", "confirm_commissioners": "Do you want to start the Excel export of all commission members?\nIt runs in the background and may take a few minutes: when it is ready you will receive the link to the file by email.", "confirm_rdp": "Do you want to start the Excel export of all procedure managers?\nIt runs in the background and may take a few minutes: when it is ready you will receive the link to the file by email.", "queued_commissioners": "Export started: when it is ready you will receive the link to the file at {{email}}. The file lists the commission members with their number of assignments and all the assignments.", "queued_rdp": "Export started: when it is ready you will receive the link to the file at {{email}}. The file lists the procedure managers with their account details and number of calls, and all their calls."},
       "loaded": "{{value}} people loaded",
       "assignments": "{{value}} assignments found",
       "found": "{{value}} people found",
@@ -632,7 +681,9 @@
       "deleted": "Group deleted",
       "memberAdded": "Member added",
       "confirmRemoveMember": "Remove the member from the group?",
-      "confirmDelete": "Permanently delete the group?"
+      "confirmDelete": "Permanently delete the group?",
+      "actions": {"show": "show", "more": "More actions", "permissions": "permissions", "edit": "edit", "delete": "delete", "removeAssociation": "remove association"},
+      "details": {"created": "Created", "modified": "Modified"}
     },
     "gestori": {
       "callType": "Call type",
@@ -1489,6 +1540,7 @@
     "elenco_macroaree": "MACROAREA:",
     "elenco_settori_tecnologici": "Technology sector:",
     "sede": "Reference structure:",
+    "struttura": "Workplace:",
     "numero_gu": "Official Gazette n.",
     "data_gu": "of",
     "data_fine_invio_domande": "Deadline:",

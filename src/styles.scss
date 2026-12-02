@@ -1160,5 +1160,18 @@ select.form-select, .select-wrapper select {
 }
 select.form-select:focus, .select-wrapper select:focus { border-bottom-color: var(--app-primary); }
 
+// Avviso compatto (una o due righe, padding ridotto): l'icona di Bootstrap Italia è posizionata a 12px dall'alto
+// e larga 32px pensando al padding standard; qui va centrata in verticale e rimpicciolita, allineata al testo
+.alert.alert-compact {
+  padding-top: .6rem;
+  padding-bottom: .6rem;
+  padding-left: 3.25rem;
+  background-position: 16px center;
+  background-size: 24px 24px;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
 // Regole aggiuntive delle installazioni che estendono selezioni-online (vuote per il CNR)
 @import 'brand/brand-overrides';

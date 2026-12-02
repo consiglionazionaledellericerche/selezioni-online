@@ -63,9 +63,16 @@ export class MenuService {
       adminMenuItems.push(new MenuItem('menu.views', undefined, '/admin/views', 'menu.views', 'GET', 'rbac-admin'));
       adminMenuItems.push(new MenuItem('menu.jsConsole', undefined, '/admin/js-console', 'menu.jsConsole', 'GET', 'jsConsole'));
       const adminMenu = new Menu('menu.admin', undefined, adminMenuItems, undefined, 'sidebar');
+      // pagine di documenti del legacy (id RBAC delle pagine legacy manuali, graduatorie, pta, modelli)
+      const libraryMenu = new Menu('library.menu', undefined, [
+        new MenuItem('library.manuali.menu', undefined, '/manuali', 'library.manuali.menu', 'GET', 'manuali'),
+        new MenuItem('library.graduatorie.menu', undefined, '/graduatorie', 'library.graduatorie.menu', 'GET', 'graduatorie'),
+        new MenuItem('library.pta.menu', undefined, '/pta', 'library.pta.menu', 'GET', 'pta'),
+        new MenuItem('library.modelli.menu', undefined, '/modelli', 'library.modelli.menu', 'GET', 'modelli')
+      ], undefined, 'library');
 
       return observableOf(new NavbarMenu([application, application_user, ...(BRAND.helpdesk === false ? [] : [helpdesk]),
-        faq, contacts, callMenu, adminMenu]));
+        faq, contacts, callMenu, adminMenu, libraryMenu]));
     }));
   }
 

@@ -4,7 +4,7 @@ import { DocumentPermissionsModalComponent } from '../document/actions/document-
 import { SendAttachmentModalComponent } from '../document/actions/send-attachment-modal.component';
 import { ApplicationOperationsService } from '../application/application-operations.service';
 import { ManageCallService } from '../call/manage-call.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, Output, EventEmitter, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnChanges, OnInit, Input, Output, EventEmitter, SimpleChanges, inject } from '@angular/core';
 import { CommonListComponent} from '../../common/controller/common-list.component';
 import { ActivatedRoute, Router} from '@angular/router';
 import { FormControl, FormGroup} from '@angular/forms';
@@ -32,7 +32,7 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
   `
     <!-- List -->
     <app-list-layout [loading]="loading" [items]="items" [page]="getPage()"
-                     [count]="count" [page_offset]="service.getPageOffset()" (onChangePage)="onChangePage($event)">
+                     [count]="count" [page_offset]="pageSize || service.getPageOffset()" (onChangePage)="onChangePage($event)">
       <li *ngFor="let item of items" class="doc-item">
         <app-list-item-document [item]="item" (onDelete)="onDelete(item)" (onEdit)="onEdit(item)">
           <div class="doc-file">
@@ -50,6 +50,15 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
               </ng-template>
               <div class="doc-type">
                 {{ item.objectTypeId | translate }}<ng-container *ngIf="item.title && item.title !== item.name"> · {{ item.title }}</ng-container>
+              </div>
+              <!-- descrizione del documento (pagine di documenti) e dati del PTA -->
+              <div *ngIf="showDescription && item.description && item.description !== item.title" class="doc-description">{{ item.description }}</div>
+              <div *ngIf="pta && (item.ptaCodice || item.ptaDescrizione)" class="doc-pta">
+                <span *ngIf="item.ptaCodice"><span class="text-secondary">{{ 'library.pta.codice' | translate }}:</span> <strong>{{ item.ptaCodice }}</strong></span>
+                <span *ngIf="item.ptaDescrizione">{{ item.ptaDescrizione }}</span>
+                <span *ngIf="item.ptaInizio || item.ptaFine" class="text-secondary">
+                  {{ item.ptaInizio | date:'dd/MM/yyyy' }}<ng-container *ngIf="item.ptaFine"> – {{ item.ptaFine | date:'dd/MM/yyyy' }}</ng-container>
+                </span>
               </div>
               <div class="doc-meta">
                 <span *ngIf="hasContent(item)">{{ format(item) }} · {{ item.getFileSize() }}</span>
@@ -101,10 +110,12 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
     .doc-meta { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .3rem; font-size: .85rem; color: #5d7083; }
     .doc-meta .icon { width: .9rem; height: .9rem; fill: #5d7083; vertical-align: -2px; }
     .doc-macro { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .4rem; }
+    .doc-description { font-size: .9rem; color: #33485c; margin-top: .25rem; }
+    .doc-pta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .25rem; font-size: .9rem; }
     .icon-pdf { fill: #d9364f; } .icon-doc { fill: var(--app-primary); } .icon-sheet { fill: #008758; } .icon-other { fill: #5d7083; }
   `]
 })
-export class ChildrenListComponent extends CommonListComponent<Attachment> implements OnInit {
+export class ChildrenListComponent extends CommonListComponent<Attachment> implements OnInit, OnChanges {
 
   public items: Attachment[] = [];
 
@@ -116,6 +127,18 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
   @Input() callId: string;
   /** Se valorizzato (id del macro-bando) mostra le azioni per collegare o copiare l'allegato nei bandi figli. */
   @Input() macroCallId: string;
+  /**
+   * Filtri e ordinamento delle pagine di documenti (name, title, description, content, codice, ptaDescrizione,
+   * order, direction): cambiandoli l'elenco si ricarica.
+   */
+  @Input() filters: { [key: string]: any };
+  /** Documenti per pagina (altrimenti quelli del servizio). */
+  @Input() pageSize: number;
+  /** Mostra la descrizione del documento (cm:description). */
+  @Input() showDescription = false;
+  /** Documenti del PTA: mostra codice, descrizione e periodo. */
+  @Input() pta = false;
+  private static readonly FILTER_KEYS = ['name', 'title', 'description', 'content', 'codice', 'ptaDescrizione', 'order', 'direction'];
   bsModalRef: ModalRef;
 
   public constructor(public service: ChildrenService,
@@ -266,11 +289,37 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
   }
 
   public buildFilterForm(): FormGroup {
-    return new FormGroup({
+    const controls: { [key: string]: FormControl } = {
       parentId: new FormControl(this.parentId),
       fetchObject: new FormControl(true),
       type:  new FormControl(this.queryName)
-    });
+    };
+    if (this.pageSize) {
+      controls['size'] = new FormControl(this.pageSize);
+    }
+    if (this.filters) {
+      ChildrenListComponent.FILTER_KEYS.forEach(key => controls[key] = new FormControl(this.filterValue(key)));
+    }
+    return new FormGroup(controls);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // nuovi filtri: si aggiornano i valori della form, che ricarica l'elenco dalla prima pagina
+    if (changes['filters'] && !changes['filters'].firstChange && this.filterForm) {
+      const value: { [key: string]: any } = {};
+      ChildrenListComponent.FILTER_KEYS.forEach(key => {
+        if (!this.filterForm.contains(key)) {
+          this.filterForm.addControl(key, new FormControl(null), { emitEvent: false });
+        }
+        value[key] = this.filterValue(key);
+      });
+      this.filterForm.patchValue(value);
+    }
+  }
+
+  private filterValue(key: string): any {
+    const value = this.filters ? this.filters[key] : null;
+    return value === undefined || value === '' ? null : value;
   }
 
   getBlob(key: string, filename: string) {

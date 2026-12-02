@@ -1,3 +1,4 @@
+import { LibraryComponent } from './library/library.component';
 import { ExamSessionsComponent } from './call/manage/exam-sessions.component';
 import { NotificationsComponent } from './push/notifications.component';
 import { CallScoresComponent } from './call/manage/call-scores.component';
@@ -47,6 +48,13 @@ const coreRoutes: Routes = [
   },
   // pagina pubblica, come call-detail di cool-jconon
   { path: 'call-detail', component: CallDetailPageComponent },
+  // pagine di documenti del legacy: documentazione (pubblica), graduatorie, PTA e modelli per tipologia di bando
+  { path: 'manuali', component: LibraryComponent, data: { folder: 'manuali', title: 'library.manuali.title' } },
+  { path: 'graduatorie', component: LibraryComponent, canActivate: [AuthenticatedGuard],
+    data: { folder: 'graduatorie', title: 'library.graduatorie.title', subtitle: 'library.graduatorie.subtitle' } },
+  { path: 'pta', component: LibraryComponent, canActivate: [AuthenticatedGuard],
+    data: { folder: 'pta', pta: true, title: 'library.pta.title', subtitle: 'library.pta.subtitle' } },
+  { path: 'modelli', component: LibraryComponent, canActivate: [AuthenticatedGuard], data: { modelli: true } },
   { path: 'download', component: DownloadComponent, canActivate: [AuthenticatedGuard] },
   { path: 'communications', component: CommunicationsOverviewComponent, canActivate: [AuthenticatedGuard] },
   { path: 'call-communications', component: CallCommunicationsComponent, canActivate: [AuthenticatedGuard], data: {service: ServiceReg.CALL} },

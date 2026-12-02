@@ -37,7 +37,12 @@ import { Helpers } from '../../../common/helpers/helpers';
             </button>
           </h3>
           <p *ngIf="item.profilo" class="mb-1 fw-semibold">{{ item.profilo }}</p>
-          <p *ngIf="item.sede" class="mb-2 text-secondary">{{ item.sede }}</p>
+          <p *ngIf="item.sede" class="mb-1 text-secondary">{{ item.sede }}</p>
+          <!-- sede di lavoro (jconon_call:struttura_destinataria) -->
+          <p *ngIf="workplace()" class="mb-2 small d-flex flex-wrap align-items-center gap-2">
+            <span class="text-secondary">{{ 'call.struttura' | translate }}</span>
+            <strong>{{ workplace() }}</strong>
+          </p>
           <!-- proprietà in più dell'installazione (es. disciplina dei bandi Lincei), vedi src/brand -->
           <ng-container *ngFor="let field of cardFields">
             <p *ngIf="extraValue(field.property)" class="mb-1 small">
@@ -131,6 +136,14 @@ export class ListItemCallComponent {
               private apiMessageService: ApiMessageService,
               public translateService: TranslateService,
               private changeDetectorRef: ChangeDetectorRef) {}
+
+  /** Sede di lavoro (jconon_call:struttura_destinataria), nella lingua corrente. */
+  workplace(): string {
+    if (!this.item) {
+      return null;
+    }
+    return (this.translateService.currentLang === 'en' && this.item.struttura_destinataria_en) || this.item.struttura_destinataria;
+  }
 
   /** Bandi figli del macro-bando, caricati alla prima apertura. */
   public children: Call[];

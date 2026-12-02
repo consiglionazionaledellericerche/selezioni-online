@@ -15,6 +15,9 @@ export interface AuthorityAttr {
   allowableActions: string[];
 }
 
+/** Ruoli assegnabili sul nodo di un gruppo o di un utente (come nel legacy). */
+export type AuthorityRole = 'FullControl' | 'Read' | 'Write';
+
 export interface Authority {
   attr: AuthorityAttr;
   data: string;
@@ -118,6 +121,30 @@ export class AdminService {
 
   groupMetadata(nodeRef: string): Observable<any> {
     return this.get('/groups/metadata', this.params({nodeRef}));
+  }
+
+  /** Nome visualizzato di un gruppo (azione "modifica"). */
+  updateGroupDisplayName(nodeRef: string, displayName: string): Observable<any> {
+    return this.call(apiBase => this.httpClient.put(apiBase + AdminService.URL + '/groups/display-name', {nodeRef, displayName}));
+  }
+
+  /** Autorizzazioni sul nodo di un gruppo o di un utente (azione "autorizzazioni"). */
+  groupAcl(nodeRef: string): Observable<any> {
+    return this.get('/groups/acl', this.params({nodeRef}));
+  }
+
+  addGroupAcl(nodeRef: string, authority: string, role: AuthorityRole): Observable<any> {
+    return this.call(apiBase => this.httpClient.post(apiBase + AdminService.URL + '/groups/acl', {nodeRef, authority, role}));
+  }
+
+  removeGroupAcl(nodeRef: string, authority: string, role: AuthorityRole): Observable<any> {
+    return this.call(apiBase => this.httpClient.delete(apiBase + AdminService.URL + '/groups/acl',
+      {params: this.params({nodeRef, authority, role})}));
+  }
+
+  setGroupAclInherited(nodeRef: string, value: boolean): Observable<any> {
+    return this.call(apiBase => this.httpClient.put(apiBase + AdminService.URL + '/groups/acl/inherited', null,
+      {params: this.params({nodeRef, value})}));
   }
 
   saveGroup(group: any): Observable<any> {
@@ -231,6 +258,16 @@ export class AdminService {
   }
 
   /** Responsabili del procedimento, a pagine di max persone con i dati dell'utenza; filter sullo username. */
+  /** Estrazione Excel dei commissari in background: restituisce l'email a cui arriverà il link al file. */
+  registryCommissionersExport(): Observable<{ email: string }> {
+    return this.call(apiBase => this.httpClient.post<{ email: string }>(apiBase + AdminService.REGISTRY + '/commissioners/export', null));
+  }
+
+  /** Estrazione Excel dei responsabili del procedimento in background: restituisce l'email a cui arriverà il link. */
+  registryRdpExport(): Observable<{ email: string }> {
+    return this.call(apiBase => this.httpClient.post<{ email: string }>(apiBase + AdminService.REGISTRY + '/rdp/export', null));
+  }
+
   registryRdp(skip: number, max: number, filter?: string): Observable<RegistryPage> {
     return this.call(apiBase => this.httpClient.get<RegistryPage>(apiBase + AdminService.REGISTRY + '/rdp',
       {params: this.params({skip, max, filter})}));

@@ -141,7 +141,46 @@ export class HeaderComponent implements OnInit, OnDestroy {
    * "Configura nuovo Bando" è nel MegaMenu "Gestore".
    */
   get dropdowns() {
-    return (this.navbarMenu?.menus || []).filter(menu => menu.items && menu.items.some(item => item.active) && menu.name !== 'call.manage');
+    return (this.navbarMenu?.menus || []).filter(menu => menu.items && menu.items.some(item => item.active) &&
+      menu.name !== 'call.manage' && menu.name !== 'library.menu');
+  }
+
+  /* ---- MegaMenu "Documenti": documentazione, graduatorie, PTA e modelli per tipologia ---- */
+
+  /** Voci permesse (RBAC delle pagine legacy); senza accesso solo la documentazione, che è pubblica. */
+  get libraryItems() {
+    const menu = (this.navbarMenu?.menus || []).find(item => item.name === 'library.menu');
+    return (menu?.items || []).filter(item => item.active && item.path !== '/modelli' && (this.user || item.path === '/manuali'));
+  }
+
+  /** Modelli per tipologia di bando: per i gestori (come nel legacy) con il permesso della pagina "modelli". */
+  get showModels(): boolean {
+    const menu = (this.navbarMenu?.menus || []).find(item => item.name === 'library.menu');
+    const models = (menu?.items || []).find(item => item.path === '/modelli');
+    return !!this.user && !!models && models.active && !!this.modelGroups.length &&
+      (!!this.managerCalls.length || !!this.newCallGroups.length || !!this.user?.capabilities?.isAdmin);
+  }
+
+  /** Tipologie di bando per i modelli (albero della cache jsonlistCallType). */
+  public modelGroups: { key?: string, label: string, items: { key: string, label: string }[] }[] = [];
+
+  /** Cartella dei modelli di una tipologia (come il legacy: Modelli/ + chiave con "_" al posto di ":"). */
+  modelsQuery(key: string) {
+    return { folder: 'Modelli/' + key.replace(/:/g, '_'), type: key };
+  }
+
+  private buildModelGroups(tree: any[]): void {
+    const label = (item: any) => item.label || item.defaultLabel || '';
+    const single: { key: string, label: string }[] = [];
+    const groups: { key?: string, label: string, items: { key: string, label: string }[] }[] = [];
+    (tree || []).forEach(item => {
+      if (item.childs && item.childs.length) {
+        groups.push({ key: item.key, label: label(item), items: item.childs.map((child: any) => ({ key: child.key, label: label(child) })) });
+      } else {
+        single.push({ key: item.key, label: label(item) });
+      }
+    });
+    this.modelGroups = single.length ? [{ label: '', items: single }, ...groups] : groups;
   }
 
   /**
@@ -207,6 +246,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.managerCalls = [];
     this.commissionCalls = [];
     this.newCallGroups = [];
+    this.modelGroups = [];
     this.openMega = null;
     if (!this.user) {
       return;
@@ -214,7 +254,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.megaRequests.add(this.manageCallService.managerCalls().subscribe(calls => this.managerCalls = calls || []));
     this.megaRequests.add(this.manageCallService.commissionCalls().subscribe(calls => this.commissionCalls = calls || []));
     this.megaRequests.add(forkJoin([this.cacheService.cache(), this.manageCallService.enableTypes()])
-      .subscribe(([cache, enabled]: [any, string[]]) => this.buildNewCallGroups(cache && cache.jsonlistCallType, enabled)));
+      .subscribe(([cache, enabled]: [any, string[]]) => {
+        this.buildNewCallGroups(cache && cache.jsonlistCallType, enabled);
+        this.buildModelGroups(cache && cache.jsonlistCallType);
+      }));
   }
 
   /** Scadenza già passata (millisecondi). */

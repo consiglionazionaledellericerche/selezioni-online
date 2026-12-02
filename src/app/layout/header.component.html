@@ -75,6 +75,76 @@
         </a>
       </li>
     }
+    @if (!user && libraryItems.length) {
+      <!-- senza accesso c'è solo la documentazione: link diretto, senza MegaMenu -->
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/manuali" routerLinkActive="active" (click)="closeMenu()">
+          <span>{{ 'library.menu' | translate }}</span>
+        </a>
+      </li>
+    } @else if (libraryItems.length || showModels) {
+      <!-- MegaMenu "Documenti": pagine documenti del legacy (Documentazione, Graduatorie, PTA, Altro > Modelli) -->
+      <li class="nav-item dropdown megamenu" [class.show]="openMega === 'library'">
+        <button type="button" class="nav-link dropdown-toggle" [class.active]="openMega === 'library'"
+                [attr.aria-expanded]="openMega === 'library'" (click)="toggleMega('library', $event)">
+          <span>{{ 'library.menu' | translate }}</span>
+          <svg class="icon icon-xs ms-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-expand"></use></svg>
+        </button>
+        <div class="dropdown-menu" [class.show]="openMega === 'library'">
+          <it-megamenu mode="left-section">
+            <div megamenuLeftZone>
+              <h3 class="h5 mega-title">{{ 'library.menu' | translate }}</h3>
+              <p class="small mb-3">{{ 'library.menu_info' | translate }}</p>
+            </div>
+            <ng-container megamenuLinkList>
+              @if (libraryItems.length) {
+                <div class="col-12" [class.col-lg-4]="showModels">
+                  <div class="link-list-wrapper">
+                    <ul class="link-list">
+                      @for (item of libraryItems; track item.path) {
+                        <li>
+                          <a class="list-item" [routerLink]="[item.path]" (click)="closeMega()">
+                            <svg class="icon icon-sm icon-primary me-2"><use [attr.href]="'/bootstrap-italia/dist/svg/sprites.svg#' + (item.path === '/pta' ? 'it-calendar' : item.path === '/graduatorie' ? 'it-list' : 'it-file')"></use></svg>
+                            <span>{{ item.label | translate }}</span>
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              }
+              @if (showModels) {
+                <div class="col-12 col-lg-8">
+                  <div class="link-list-wrapper">
+                    <h4 class="mega-section-title">{{ 'library.modelli.menu' | translate }}</h4>
+                    <div class="row">
+                      @for (column of columns(modelGroups); track $index) {
+                        <div class="col-12 col-md-6">
+                          @for (group of column; track $index) {
+                            @if (group.key) {
+                              <div class="mega-group-title">{{ typeLabel(group.key, group.label) }}</div>
+                            }
+                            <ul class="link-list">
+                              @for (type of group.items; track type.key) {
+                                <li>
+                                  <a class="list-item" [routerLink]="['/modelli']" [queryParams]="modelsQuery(type.key)" (click)="closeMega()">
+                                    <span>{{ typeLabel(type.key, type.label) }}</span>
+                                  </a>
+                                </li>
+                              }
+                            </ul>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </ng-container>
+          </it-megamenu>
+        </div>
+      </li>
+    }
     @if (managerCalls.length || newCallGroups.length) {
       <li class="nav-item dropdown megamenu" [class.show]="openMega === 'manager'">
         <button type="button" class="nav-link dropdown-toggle" [class.active]="openMega === 'manager'"

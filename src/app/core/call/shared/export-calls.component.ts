@@ -27,7 +27,7 @@ import { ApiMessageService, MessageType } from '../../api-message.service';
     <div class="modal-body pt-3 pb-4">
       <p class="small text-secondary">{{ info | translate }}</p>
       @if (lastType) {
-        <div class="alert alert-success py-2">
+        <div class="alert alert-success alert-compact">
           {{ 'export_calls.queued' | translate:{ value: ('export_calls.' + lastType + '.title' | translate), email: sentTo || '-' } }}
         </div>
       }

@@ -274,8 +274,9 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
       this.form.addControl('jconon_call:sede_id', 
         new FormControl(this.data.sede_id, this.canEditPlace || !this.shows('jconon_call:sede_id') ? null : Validators.required));
 
+      // una sede di lavoro salvata come "undefined" (sede senza città) si mostra vuota
       this.form.addControl('jconon_call:struttura_destinataria', 
-        new FormControl(this.data.struttura_destinataria||''));
+        new FormControl(this.data.struttura_destinataria && this.data.struttura_destinataria !== 'undefined' ? this.data.struttura_destinataria : ''));
       this.form.addControl('jconon_call:struttura_destinataria_en', 
         new FormControl(this.data.struttura_destinataria_en));
       this.form.addControl('jconon_call:sede', 

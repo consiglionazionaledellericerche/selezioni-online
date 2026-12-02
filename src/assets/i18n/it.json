@@ -1,4 +1,52 @@
 {
+  "cmis:document": "Documento",
+  "library": {
+    "menu": "Documenti",
+    "menu_info": "Documentazione, graduatorie, piano triennale di attività e modelli dei bandi.",
+    "search": "Ricerca",
+    "apply": "Filtra",
+    "reset": "Azzera",
+    "upload": "Carica documento",
+    "order": "Ordina per",
+    "order_options": {
+      "name": "Nome",
+      "modified": "Ultima modifica",
+      "created": "Data di inserimento",
+      "codice": "Codice",
+      "inizio": "Data di inizio",
+      "fine": "Data di fine"
+    },
+    "filter": {
+      "name": "Nome del file",
+      "title": "Titolo",
+      "description": "Descrizione",
+      "content": "Contenuto del documento"
+    },
+    "not_found": "La cartella dei documenti non è disponibile.",
+    "forbidden": "Non hai i permessi per consultare questi documenti.",
+    "login": "Accedi per consultare questi documenti.",
+    "manuali": {
+      "menu": "Documentazione",
+      "title": "Documentazione"
+    },
+    "graduatorie": {
+      "menu": "Graduatorie",
+      "title": "Graduatorie",
+      "subtitle": "Graduatorie vigenti - Tempo Indeterminato"
+    },
+    "pta": {
+      "menu": "PTA",
+      "title": "PTA",
+      "subtitle": "Piano Triennale di Attività",
+      "new": "Nuovo PTA",
+      "codice": "Codice",
+      "descrizione": "Descrizione"
+    },
+    "modelli": {
+      "menu": "Modelli",
+      "title": "Modelli"
+    }
+  },
   "upload_change": "Cambia file",
   "F:jconon_call_tdet_pnrr:folder": "Tempo Determinato PNRR",
   "F:jconon_call_incarichi_ricerca:folder": "Incarichi di Ricerca",
@@ -775,6 +823,7 @@
       },
       "filter_commissioners": "Cerca per cognome (e nome)",
       "filter_rdp": "Cerca per username",
+      "export": {"button": "Estrai Excel", "confirm_commissioners": "Vuoi avviare l'estrazione Excel di tutti i commissari?\nL'elaborazione avviene in background e può richiedere alcuni minuti: al termine riceverai per email il link al file.", "confirm_rdp": "Vuoi avviare l'estrazione Excel di tutti i responsabili del procedimento?\nL'elaborazione avviene in background e può richiedere alcuni minuti: al termine riceverai per email il link al file.", "queued_commissioners": "Estrazione avviata: al termine riceverai il link al file all'indirizzo {{email}}. Il file contiene i commissari con il numero di incarichi e l'elenco di tutti gli incarichi.", "queued_rdp": "Estrazione avviata: al termine riceverai il link al file all'indirizzo {{email}}. Il file contiene gli RdP con i dati dell'utenza e il numero di bandi e l'elenco di tutti i loro bandi."},
       "loaded": "{{value}} persone caricate",
       "assignments": "{{value}} incarichi trovati",
       "found": "{{value}} persone trovate",
@@ -826,7 +875,9 @@
       "deleted": "Gruppo eliminato",
       "memberAdded": "Membro aggiunto",
       "confirmRemoveMember": "Rimuovere il membro dal gruppo?",
-      "confirmDelete": "Eliminare definitivamente il gruppo?"
+      "confirmDelete": "Eliminare definitivamente il gruppo?",
+      "actions": {"show": "visualizza", "more": "Altre azioni", "permissions": "autorizzazioni", "edit": "modifica", "delete": "elimina", "removeAssociation": "rimuovi associazione"},
+      "details": {"created": "Creato il", "modified": "Modificato il"}
     },
     "gestori": {
       "callType": "Tipologia di bando",

@@ -9,11 +9,24 @@ export class Attachment extends Document {
   public dataProtocollo: Date;
   @JsonProperty('jconon_attachment:originalFileName', null, true)
   public originalFileName: string;
+  /** PTA (jconon_attachment_pta:document): codice, descrizione e periodo. */
+  @JsonProperty('jconon_attachment_pta:codice', null, true)
+  public ptaCodice: string;
+  @JsonProperty('jconon_attachment_pta:descrizione', null, true)
+  public ptaDescrizione: string;
+  @JsonProperty('jconon_attachment_pta:inizio', null, true)
+  public ptaInizio: any;
+  @JsonProperty('jconon_attachment_pta:fine', null, true)
+  public ptaFine: any;
 
   constructor() {
       super();
       this.numeroProtocollo = undefined;
       this.dataProtocollo = undefined;
       this.originalFileName = undefined;
+      this.ptaCodice = undefined;
+      this.ptaDescrizione = undefined;
+      this.ptaInizio = undefined;
+      this.ptaFine = undefined;
   }
 }

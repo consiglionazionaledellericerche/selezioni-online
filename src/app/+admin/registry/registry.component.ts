@@ -2,6 +2,8 @@ import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewCh
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
+import { ModalService } from '../../shared/modal/modal.service';
+import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.component';
 import { Helpers } from '../../common/helpers/helpers';
 import { AdminService, RegistryCall, RegistryPage, RegistryPerson } from '../admin.service';
 
@@ -50,6 +52,11 @@ interface TabState {
                [placeholder]="'admin.registry.filter_' + tab | translate" [attr.aria-label]="'admin.registry.filter_' + tab | translate"
                [ngModel]="filters[tab]" (ngModelChange)="onFilter($event)">
       </div>
+      <button type="button" class="btn btn-success btn-sm btn-icon ms-auto"
+              [disabled]="exporting[tab] || exportEmail[tab] !== null" (click)="confirmExport(tab)">
+        <svg class="icon icon-sm icon-white me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-file-xlsx"></use></svg>
+        <span>{{ 'admin.registry.export.button' | translate }}</span>
+      </button>
       <span class="small text-secondary" *ngIf="state.items.length || !state.loading">
         {{ 'admin.registry.loaded' | translate:{ value: state.items.length } }}
         <ng-container *ngIf="tab === 'commissioners' && state.total >= 0"> · {{ 'admin.registry.assignments' | translate:{ value: state.total } }}</ng-container>
@@ -57,6 +64,9 @@ interface TabState {
       </span>
     </div>
 
+    <div *ngIf="exportEmail[tab] !== null" class="alert alert-success alert-compact small" role="status">
+      {{ 'admin.registry.export.queued_' + tab | translate:{ email: exportEmail[tab] || '-' } }}
+    </div>
     <div *ngIf="state.failed" class="alert alert-danger">{{ 'admin.error.generic' | translate }}</div>
     <div *ngIf="!state.loading && !state.failed && !state.items.length" class="alert alert-light">{{ 'admin.registry.empty' | translate }}</div>
 
@@ -168,6 +178,9 @@ export class RegistryComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly accountFields = ['cognome', 'nome', 'matricola', 'codiceFiscale', 'email', 'emailEsterna', 'telefono', 'tipo'];
   public tab: RegistryTab = 'commissioners';
   public filters: { [tab: string]: string } = { commissioners: '', rdp: '' };
+  /** Estrazione Excel dei commissari: in corso la richiesta; email a cui arriverà il link (null finché non avviata). */
+  public exporting: { [tab: string]: boolean } = { commissioners: false, rdp: false };
+  public exportEmail: { [tab: string]: string } = { commissioners: null, rdp: null };
   public states: { [tab: string]: TabState } = { commissioners: this.emptyState(), rdp: this.emptyState() };
   public open: { [key: string]: boolean } = {};
   public details: { [tab: string]: { [key: string]: PersonDetail } } = { commissioners: {}, rdp: {} };
@@ -179,7 +192,8 @@ export class RegistryComponent implements OnInit, AfterViewInit, OnDestroy {
   private subscriptions = new Subscription();
   private textCache = new Map<string, string>();
 
-  constructor(private adminService: AdminService, private translateService: TranslateService, private zone: NgZone) {}
+  constructor(private adminService: AdminService, private translateService: TranslateService, private zone: NgZone,
+              private modalService: ModalService) {}
 
   get state(): TabState {
     return this.states[this.tab];
@@ -222,6 +236,25 @@ export class RegistryComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.state.items.length && this.state.hasMore) {
       this.loadMore();
     }
+  }
+
+  /** Chiede conferma prima di avviare l'estrazione Excel della scheda (commissari o RdP). */
+  confirmExport(tab: RegistryTab): void {
+    const ref = this.modalService.show(ModalConfirmComponent, {
+      initialState: { body: 'admin.registry.export.confirm_' + tab }, class: 'modal-dialog-centered'
+    });
+    ref.content.confirm.subscribe(() => this.exportExcel(tab));
+  }
+
+  /** Avvia l'estrazione Excel in background: il link al file arriva per email al termine. */
+  exportExcel(tab: RegistryTab): void {
+    this.exporting[tab] = true;
+    const request = tab === 'commissioners' ?
+      this.adminService.registryCommissionersExport() : this.adminService.registryRdpExport();
+    request.subscribe(result => {
+      this.exporting[tab] = false;
+      this.exportEmail[tab] = (result && result.email) || '';
+    }, () => this.exporting[tab] = false);
   }
 
   onFilter(value: string): void {
