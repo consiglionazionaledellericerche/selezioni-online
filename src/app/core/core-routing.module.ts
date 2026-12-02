@@ -6,6 +6,8 @@ import { CallApplicationAttachmentComponent } from './call/manage/call-applicati
 import { DownloadComponent } from './call/shared/download.component';
 import { CommunicationsOverviewComponent } from './call/shared/communications-overview.component';
 import { AuthenticatedGuard } from '../auth/authenticated-guard.service';
+import { ConcorsiGuard } from '../auth/concorsi-guard.service';
+import { AttiConcorsualiComponent } from './document/atti-concorsuali.component';
 import {NgModule} from '@angular/core';
 import {Routes, RouterModule} from '@angular/router';
 import {AuthGuard} from '../auth/auth-guard.service';
@@ -46,6 +48,8 @@ const coreRoutes: Routes = [
     canActivate: [AuthenticatedGuard], 
     data: {service: ServiceReg.CALL},
   },
+  // atti concorsuali di tutti i bandi: solo amministratori e gruppo CONCORSI (il backend ripete il controllo)
+  { path: AttiConcorsualiComponent.ROUTE, component: AttiConcorsualiComponent, canActivate: [ConcorsiGuard] },
   // pagina pubblica, come call-detail di cool-jconon
   { path: 'call-detail', component: CallDetailPageComponent },
   // pagine di documenti del legacy: documentazione (pubblica), graduatorie, PTA e modelli per tipologia di bando

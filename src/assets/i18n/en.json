@@ -444,7 +444,8 @@
       "protocol": "Prot. no. {{value}}",
       "protocol_date": "of",
       "signed": "Digitally signed",
-      "version": "Version"
+      "version": "Version",
+      "load_more": "Load more attachments"
     },
     "at_time": "at",
     "call_deadline": "Deadline",
@@ -777,6 +778,7 @@
   "menu": {
     "admin": "Administration",
     "registry": "Commissioners and RdP",
+    "attiConcorsuali": "Competition records",
     "groups": "Groups",
     "gestori": "Office managers",
     "users": "Users",
@@ -2292,5 +2294,24 @@
     "uid": "Identifier",
     "expired": "Expired",
     "download": "Download the document"
+  },
+  "atti_concorsuali": {
+    "title": "Competition records",
+    "subtitle": "All documents of type «Atti Concorsuali» uploaded to the calls, with the related call and the actions on each document.",
+    "search": "Search by file name",
+    "call": "Call",
+    "call_unknown": "Call not available",
+    "download": "Download",
+    "sort": {
+      "label": "Sort by",
+      "size": "Size",
+      "name": "Name",
+      "created": "Creation date",
+      "type": "File type (PDF, DOCX, ZIP...)",
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
+    "none": "No competition records found.",
+    "error": "Unable to load the competition records."
   }
 }

@@ -8,8 +8,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormControl, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { ModalRef, ModalService } from '../../shared/modal/modal.service';
-import { EMPTY, forkJoin, of } from 'rxjs';
-import { catchError, expand, reduce, switchMap } from 'rxjs/operators';
+import { forkJoin, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { DynamicComponent } from '../dynamic.component';
 import { Call } from '../../core/call/call.model';
 import { CacheService } from '../../core/cache.service';
@@ -441,7 +441,7 @@ export class JcononAffixCallHelpDeskComponent extends DynamicComponent<Call> {
           </div>
           <children-list #childrenlist [show_date]="'true'" [parentId]="data.objectId" [typeId]="type"
             (counted)="setCount(type, $event)"
-            [callId]="data.objectId"
+            [callId]="data.objectId" [loadAll]="true"
             [macroCallId]="isMacroCall() ? data.objectId : undefined"></children-list>
         </app-accordion-group>
       </app-accordion>
@@ -524,14 +524,10 @@ export class JcononAffixCallAttachmentsComponent extends DynamicComponent<Call> 
     if (!this.data || !this.data.objectId) {
       return;
     }
-    const filters = { parentId: this.data.objectId, fetchObject: false };
-    let pages = 0;
-    this.childrenService.getPageable(0, filters).pipe(
-      expand((page: any) => page.hasMoreItems && ++pages < 40 ? this.childrenService.getPageable(pages, filters) : EMPTY),
-      reduce((all: any[], page: any) => all.concat(page.items || []), [])
-    ).subscribe(items => {
+    // una sola chiamata logica: il service scorre da solo tutte le pagine del backend
+    this.childrenService.getPageable(0, { parentId: this.data.objectId, fetchObject: false, loadAll: true }).subscribe(page => {
       const counts = {};
-      items.forEach((item: any) => counts[item.objectTypeId] = (counts[item.objectTypeId] || 0) + 1);
+      (page.items || []).forEach((item: any) => counts[item.objectTypeId] = (counts[item.objectTypeId] || 0) + 1);
       this.counts = counts;
       if (initial && this.typesWithDocuments() === 0) {
         this.onlyWithDocuments = false;

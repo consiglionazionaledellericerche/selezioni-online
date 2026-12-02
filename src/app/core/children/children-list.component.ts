@@ -32,7 +32,7 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
   `
     <!-- List -->
     <app-list-layout [loading]="loading" [items]="items" [page]="getPage()"
-                     [count]="count" [page_offset]="pageSize || service.getPageOffset()" (onChangePage)="onChangePage($event)">
+                     [count]="count" [page_offset]="loadAll ? count : (pageSize || service.getPageOffset())" (onChangePage)="onChangePage($event)">
       <li *ngFor="let item of items" class="doc-item">
         <app-list-item-document [item]="item" (onDelete)="onDelete(item)" (onEdit)="onEdit(item)">
           <div class="doc-file">
@@ -139,6 +139,8 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
   /** Documenti del PTA: mostra codice, descrizione e periodo. */
   @Input() pta = false;
   private static readonly FILTER_KEYS = ['name', 'title', 'description', 'content', 'codice', 'ptaDescrizione', 'order', 'direction'];
+  /** Se true l'elenco mostra tutti i documenti in un'unica pagina (senza paginazione). */
+  @Input() loadAll = false;
   bsModalRef: ModalRef;
 
   public constructor(public service: ChildrenService,
@@ -292,7 +294,8 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
     const controls: { [key: string]: FormControl } = {
       parentId: new FormControl(this.parentId),
       fetchObject: new FormControl(true),
-      type:  new FormControl(this.queryName)
+      type:  new FormControl(this.queryName),
+      loadAll: new FormControl(this.loadAll)
     };
     if (this.pageSize) {
       controls['size'] = new FormControl(this.pageSize);

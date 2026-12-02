@@ -153,6 +153,7 @@
   "menu": {
     "admin": "Amministratore",
     "registry": "Commissari e RdP",
+    "attiConcorsuali": "Atti concorsuali",
     "groups": "Gruppi",
     "jsConsole": "Console JS",
     "gestori": "Gestori sedi",
@@ -638,7 +639,8 @@
       "protocol": "Prot. n. {{value}}",
       "protocol_date": "del",
       "signed": "Firmato digitalmente",
-      "version": "Versione"
+      "version": "Versione",
+      "load_more": "Carica altri allegati"
     },
     "at_time": "alle ore",
     "call_deadline": "Scadenza",
@@ -2735,5 +2737,24 @@
     "uid": "Identificativo",
     "expired": "Scaduto",
     "download": "Scarica il documento"
+  },
+  "atti_concorsuali": {
+    "title": "Atti concorsuali",
+    "subtitle": "Tutti i documenti di tipo «Atti Concorsuali» caricati nei bandi, con il bando di riferimento e le azioni sul documento.",
+    "search": "Cerca per nome del file",
+    "call": "Bando",
+    "call_unknown": "Bando non disponibile",
+    "download": "Scarica",
+    "sort": {
+      "label": "Ordina per",
+      "size": "Dimensione",
+      "name": "Nome",
+      "created": "Data di creazione",
+      "type": "Tipo di file (PDF, DOCX, ZIP...)",
+      "asc": "Crescente",
+      "desc": "Decrescente"
+    },
+    "none": "Nessun atto concorsuale trovato.",
+    "error": "Impossibile caricare gli atti concorsuali."
   }
 }

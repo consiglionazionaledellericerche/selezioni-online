@@ -22,7 +22,7 @@ import { ModalRef, ModalService } from '../../modal/modal.service';
         </button>
       </div>
       <div class="modal-body">
-         <children-list [show_date]="show_date" [parentId]="parentId" [typeId]="typeId" [queryName]="queryName"></children-list>
+         <children-list [show_date]="show_date" [parentId]="parentId" [typeId]="typeId" [queryName]="queryName" [loadAll]="true"></children-list>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-primary" (click)="modalRef.hide()">{{'close' | translate}}</button>

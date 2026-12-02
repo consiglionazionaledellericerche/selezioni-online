@@ -1,9 +1,7 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, ViewChild, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ObjectType } from '../../../common/model/object-type.model';
-import { Observable, EMPTY } from 'rxjs';
-import { expand, reduce } from 'rxjs/operators';
 import { ChildrenService } from '../../children/children.service';
 import { Attachment } from '../../children/attachment.model';
 import { Page } from '../../../common/model/page.model';
@@ -11,6 +9,7 @@ import { Page } from '../../../common/model/page.model';
 /**
  * Allegati del bando (bando, proroghe, rettifiche, convocazioni, graduatorie...) in fondo al dettaglio:
  * tipo, nome del file da scaricare, titolo/descrizione e dettagli (data, dimensione, formato, protocollo, versione).
+ * Scroll infinito: gli allegati si caricano a blocchi man mano che si scorre l'elenco, finché non sono visibili tutti.
  */
 @Component({
   selector: 'app-call-attachments',
@@ -21,7 +20,7 @@ import { Page } from '../../../common/model/page.model';
       <div class="card-body p-4">
         <h2 class="h4 text-primary d-flex align-items-center gap-2 mb-1">
           {{ 'layout.attachments.title' | translate }}
-          @if (attachments) { <span class="badge rounded-pill bg-primary">{{ attachments.length }}</span> }
+          @if (attachments) { <span class="badge rounded-pill bg-primary">{{ total }}</span> }
         </h2>
         <p class="small text-secondary mb-3">{{ 'layout.attachments.subtitle' | translate }}</p>
         @if (attachments === undefined) {
@@ -72,12 +71,27 @@ import { Page } from '../../../common/model/page.model';
               </li>
             }
           </ul>
+          <!-- sentinella dello scroll infinito: quando entra nella vista si carica il blocco successivo -->
+          <div #sentinel class="attachment-sentinel" aria-hidden="true"></div>
+          @if (loadingMore) {
+            <div class="d-flex align-items-center justify-content-center gap-2 small text-secondary py-3">
+              <div class="progress-spinner progress-spinner-active progress-spinner-sm"></div>{{ 'layout.loading' | translate }}
+            </div>
+          } @else if (hasMore) {
+            <!-- ripiego per i browser senza IntersectionObserver e per chi non usa lo scroll -->
+            <div class="text-center py-3">
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadMore()">{{ 'layout.attachments.load_more' | translate }}</button>
+            </div>
+          } @else if (total > pageSize) {
+            <p class="text-center small text-secondary my-3">{{ 'layout.list_end' | translate }}</p>
+          }
         }
       </div>
     </section>
   `,
   styles: [`
     .attachment-list { display: flex; flex-direction: column; }
+    .attachment-sentinel { height: 1px; }
     .attachment-item { display: flex; gap: 1rem; padding: .9rem 0; border-top: 1px solid #e3e8ee; }
     .attachment-item:first-child { border-top: 0; padding-top: .25rem; }
     .attachment-icon { flex-shrink: 0; width: 2.25rem; height: 2.25rem; margin-top: .15rem; }
@@ -91,13 +105,41 @@ import { Page } from '../../../common/model/page.model';
     .icon-pdf { fill: #d9364f; } .icon-doc { fill: var(--app-primary); } .icon-sheet { fill: #008758; } .icon-other { fill: #5d7083; }
   `],
 })
-export class CallAttachmentsComponent implements OnChanges {
+export class CallAttachmentsComponent implements OnChanges, OnDestroy {
   @Input() callId: string;
+  /** Allegati caricati finora (si aggiungono a ogni blocco). */
   public attachments: Attachment[];
+  /** Totale degli allegati del bando (anche quelli non ancora caricati). */
+  public total = 0;
+  public hasMore = false;
+  public loadingMore = false;
+  /** Allegati per blocco di scroll. */
+  public readonly pageSize = 20;
   private readonly children = inject(ChildrenService);
   private readonly translate = inject(TranslateService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly zone = inject(NgZone);
   private loadedFor: string;
+  private nextPage = 0;
+  private request = 0;
+  private observer: IntersectionObserver;
+  private sentinelVisible = false;
+
+  /** La sentinella compare solo quando ci sono allegati: l'osservatore si collega e si scollega con lei. */
+  @ViewChild('sentinel') set sentinel(element: ElementRef<HTMLElement>) {
+    this.observer?.disconnect();
+    this.observer = undefined;
+    this.sentinelVisible = false;
+    if (element && typeof IntersectionObserver !== 'undefined') {
+      this.observer = new IntersectionObserver(entries => {
+        this.sentinelVisible = entries.some(entry => entry.isIntersecting);
+        if (this.sentinelVisible) {
+          this.zone.run(() => this.loadMore());
+        }
+      }, { rootMargin: '300px' });
+      this.observer.observe(element.nativeElement);
+    }
+  }
 
   ngOnChanges(): void {
     if (!this.callId || this.callId === this.loadedFor) {
@@ -105,20 +147,54 @@ export class CallAttachmentsComponent implements OnChanges {
     }
     this.loadedFor = this.callId;
     this.attachments = undefined;
-    const filters = { parentId: this.callId, fetchObject: true };
-    // tutte le pagine (gli allegati di un bando sono pochi; limite di sicurezza a 10 pagine)
-    let pages = 0;
-    this.children.getPageable(0, filters).pipe(
-      expand((page: Page<Attachment>) => page.hasMoreItems && ++pages < 10
-        ? this.children.getPageable(pages, filters) : EMPTY as Observable<Page<Attachment>>),
-      reduce((all: Attachment[], page: Page<Attachment>) => all.concat(page.items || []), [])
-    ).subscribe(items => {
-      this.attachments = items.sort((a, b) =>
-        (a.lastModificationDate ? new Date(a.lastModificationDate).getTime() : 0) - (b.lastModificationDate ? new Date(b.lastModificationDate).getTime() : 0));
+    this.total = 0;
+    this.hasMore = false;
+    this.loadingMore = false;
+    this.nextPage = 0;
+    this.request++;
+    this.loadMore();
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+  }
+
+  /** Blocco successivo di allegati, in ordine di ultima modifica (dal più vecchio, come prima). */
+  loadMore(): void {
+    if (!this.callId || this.loadingMore || (this.attachments !== undefined && !this.hasMore)) {
+      return;
+    }
+    this.loadingMore = this.attachments !== undefined;
+    const request = this.request;
+    const filters = {
+      parentId: this.callId, fetchObject: true, size: this.pageSize,
+      order: 'cmis:lastModificationDate', direction: 'asc'
+    };
+    this.children.getPageable(this.nextPage, filters).subscribe((page: Page<Attachment>) => {
+      if (request !== this.request) {
+        return;
+      }
+      this.attachments = (this.attachments || []).concat(page.items || []);
+      this.total = Math.max(page.count || 0, this.attachments.length);
+      this.nextPage++;
+      // il backend indica se ci sono altre pagine; in sua assenza si confronta con il totale
+      this.hasMore = (page.items || []).length > 0 &&
+        (page.hasMoreItems !== undefined && page.hasMoreItems !== null ? page.hasMoreItems : this.attachments.length < this.total);
+      this.loadingMore = false;
       this.changeDetector.markForCheck();
+      // se la sentinella è ancora visibile (pochi allegati per schermata) si prosegue
+      setTimeout(() => {
+        if (this.sentinelVisible && request === this.request) {
+          this.loadMore();
+        }
+      });
     }, () => {
-      this.attachments = [];
-      this.changeDetector.markForCheck();
+      if (request === this.request) {
+        this.attachments = this.attachments || [];
+        this.hasMore = false;
+        this.loadingMore = false;
+        this.changeDetector.markForCheck();
+      }
     });
   }
 
