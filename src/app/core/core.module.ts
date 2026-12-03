@@ -8,7 +8,7 @@ import { AuthorityPickerComponent } from '../shared/ui/authority-picker.componen
 import { DateTileComponent } from '../shared/ui/date-tile.component';
 import { CallAttachmentsComponent } from './call/shared/call-attachments.component';
 import { ItUploadDragDropComponent } from 'design-angular-kit';
-import { ItDropdownModule, ItPopoverDirective, ItTooltipDirective } from 'design-angular-kit';
+import { ItDropdownModule, ItPopoverDirective, ItTooltipDirective, ItCheckboxComponent } from 'design-angular-kit';
 import { AccordionComponent, AccordionGroupComponent } from '../shared/ui/accordion.component';
 import {NgModule} from '@angular/core';
 import {CoreRoutingModule} from './core-routing.module';
@@ -111,6 +111,7 @@ import { CustomTranslationCompiler } from '../common/helpers/translation-compile
         ItDropdownModule,
         ItPopoverDirective,
         ItTooltipDirective,
+        ItCheckboxComponent,
         AccordionComponent,
         AccordionGroupComponent,
         AppRoutingModule,

@@ -598,7 +598,7 @@
     "call_documents": "Bando e documenti allegati",
     "applications_user_title": "Domande dei candidati",
     "applications_mine_title": "Le mie domande",
-    "applications_user_subtitle": "Domande presentate dai candidati sui bandi di cui sei responsabile.",
+    "applications_user_subtitle": "Domande presentate dai candidati sui bandi di cui sei responsabile o in commissione.",
     "applications_mine_subtitle": "Le domande che hai presentato o che stai compilando.",
     "filter_candidate": "Candidato",
     "filter_call": "Bando",

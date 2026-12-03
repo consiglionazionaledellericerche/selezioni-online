@@ -152,7 +152,7 @@ import {
           <div class="form-group">
             <!-- testo formattato con segnaposto [[...]] della domanda e del bando, come nel legacy -->
             <app-control-ckeditor [inline]="true" [label]="'communications.note' | translate" [placeholders]="placeholders"
-                                  formControlName="note"></app-control-ckeditor>
+                                  formControlName="note" class="mb-4"></app-control-ckeditor>
           </div>
           <div class="form-group">
             <label for="f-firma" class="active">{{ 'communications.firma' | translate }} *</label>
@@ -290,8 +290,7 @@ import {
         <div class="modal-body pt-3">
           <p class="small">{{ 'communications.sign_info' | translate:{value: targets('GENERATO').length} }}</p>
           <div class="form-check mb-3">
-            <input id="sign-auto" type="checkbox" formControlName="firmaAutomatica">
-            <label for="sign-auto">{{ 'communications.sign_auto' | translate }}</label>
+            <it-checkbox formControlName="firmaAutomatica" label="{{ 'communications.sign_auto' | translate }}" toggle="true"></it-checkbox>
           </div>
           <p *ngIf="signForm.value.firmaAutomatica" class="small text-secondary">{{ 'communications.sign_auto_info' | translate }}</p>
           <div class="form-group"><label for="sign-user" class="active">{{ (signForm.value.firmaAutomatica ? 'communications.sign_user_auto' : 'communications.sign_user') | translate }} *</label>
@@ -316,7 +315,7 @@ import {
       <form [formGroup]="sendForm" (ngSubmit)="send()">
         <div class="modal-body pt-3">
           <p class="small">{{ 'communications.send_info' | translate:{value: sendable().length} }}</p>
-          <div *ngIf="targets('GENERATO').length" class="alert alert-warning small py-2">{{ 'communications.send_unsigned' | translate:{value: targets('GENERATO').length} }}</div>
+          <div *ngIf="targets('GENERATO').length" class="alert alert-warning small mb-4">{{ 'communications.send_unsigned' | translate:{value: targets('GENERATO').length} }}</div>
           <div class="select-wrapper mb-3">
             <label for="send-addr">{{ 'communications.address' | translate }}</label>
             <select id="send-addr" formControlName="addressFromApplication">
@@ -326,8 +325,7 @@ import {
             </select>
           </div>
           <div class="form-check mb-3">
-            <input id="send-pec" type="checkbox" formControlName="pec">
-            <label for="send-pec">{{ 'communications.send_pec' | translate }}</label>
+            <it-checkbox formControlName="pec" label="{{ 'communications.send_pec' | translate }}" toggle="true"></it-checkbox>
           </div>
           <ng-container *ngIf="sendForm.value.pec">
             <div class="form-group"><label for="pec-user" class="active">{{ 'communications.pec_user' | translate }}</label>
