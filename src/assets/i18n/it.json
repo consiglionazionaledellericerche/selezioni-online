@@ -1100,6 +1100,8 @@
     "closed": "Chiuso"
   },
   "application": {
+    "protocol": "Protocollo n. {{value}}",
+    "protocol_date": "del {{value}}",
     "integration": {"type": "Tipo di documento", "upload": "Aggiungi allegato"},
     "error_title": "Impossibile aprire la domanda",
     "preview": {

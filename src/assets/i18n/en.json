@@ -1473,6 +1473,8 @@
     "disattivata": "Disabled"
   },
   "application": {
+    "protocol": "Protocol no. {{value}}",
+    "protocol_date": "of {{value}}",
     "integration": {"type": "Document type", "upload": "Add attachment"},
     "error_title": "Unable to open the application",
     "preview": {

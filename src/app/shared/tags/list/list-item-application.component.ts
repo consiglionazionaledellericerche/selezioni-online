@@ -48,6 +48,11 @@ interface ApplicationAction {
           <div class="mb-3">
             <div class="small text-secondary">{{ (item.isProvvisoria() ? 'layout.application_modified' : 'layout.application_sent') | translate }}</div>
             <div class="h6 mb-1">{{ (item.isProvvisoria() ? item.lastModificationDate : item.data_domanda) | date:'dd/MM/yyyy HH:mm' }}</div>
+            <!-- protocollo assegnato alla domanda inviata, come nel legacy -->
+            <div *ngIf="item.protocollo_numero" class="small app-protocol">
+              <svg class="icon icon-xs icon-secondary me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-file"></use></svg>
+              {{ 'application.protocol' | translate:{ value: item.protocollo_numero } }}<ng-container *ngIf="item.protocollo_data"> {{ 'application.protocol_date' | translate:{ value: (item.protocollo_data | date:'dd/MM/yyyy') } }}</ng-container>
+            </div>
             <div *ngIf="item.call?.data_fine_invio_domande" class="small" [ngClass]="isActive ? 'text-secondary' : 'text-danger'">
               {{ (isExpired ? 'call.data_fine_invio_domande_scaduto' : 'call.data_fine_invio_domande') | translate }} {{ item.call.data_fine_invio_domande | date:'dd/MM/yyyy HH:mm' }}
             </div>

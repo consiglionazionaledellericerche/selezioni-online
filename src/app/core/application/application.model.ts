@@ -108,6 +108,11 @@ export class Application extends Folder {
   public protocollo_data_assunzione_idoneo: Date;
   @JsonProperty('jconon_application:protocollo_numero_assunzione_idoneo')
   public protocollo_numero_assunzione_idoneo: string;
+  /** Protocollo della domanda (aspect P:jconon_protocollo:common), assegnato dopo l'invio. */
+  @JsonProperty('jconon_protocollo:numero', null, true)
+  public protocollo_numero: string = undefined;
+  @JsonProperty('jconon_protocollo:data', ISODateTimeConverter, true)
+  public protocollo_data: Date = undefined;
   @JsonProperty('jconon_application:last_section_completed')
   public last_section_completed: number;
 
