@@ -1,3 +1,4 @@
+import { emptyValue, isEmptyValue } from '../../common/helpers/clear-hidden';
 import { ASPECT_CONTROL_PREFIX } from '../../core/call/manage-call.service';
 import { padProtocollo } from '../../common/helpers/protocollo';
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
@@ -515,8 +516,11 @@ export class JcononAspectGenericComponent extends DynamicComponent<Application> 
     aspectControl.setValue(next);
   }
 
-  /** I campi nascosti sono disattivati: non vengono validati né salvati. */
-  protected applyVisibility(): void {
+  /**
+   * I campi nascosti sono disattivati: non vengono validati né salvati. Con clear (cambio di un interruttore da parte
+   * dell'utente) il valore dei campi che scompaiono viene anche ripulito.
+   */
+  protected applyVisibility(clear = false): void {
     this.fields.filter(f => f.showWhen).forEach(field => {
       const control = this.form.get(field.property);
       if (!control) {
@@ -526,6 +530,12 @@ export class JcononAspectGenericComponent extends DynamicComponent<Application> 
       if (visible && control.disabled) {
         control.enable({ emitEvent: false });
       } else if (!visible && control.enabled) {
+        const empty = field.kind === 'toggle' ? false : emptyValue(control);
+        if (clear && !(isEmptyValue(control.value) || control.value === empty)) {
+          // valore ripulito prima di disattivare: se è a sua volta un interruttore, scompaiono anche i suoi campi
+          control.setValue(empty);
+          control.markAsDirty();
+        }
         control.disable({ emitEvent: false });
       }
     });
@@ -705,7 +715,7 @@ export class JcononAspectGenericComponent extends DynamicComponent<Application> 
       const parent = this.fields.find(f => f.name === field.showWhen.field);
       const control = parent && this.controlOf(parent);
       if (control) {
-        control.valueChanges.subscribe(() => this.applyVisibility());
+        control.valueChanges.subscribe(() => this.applyVisibility(true));
       }
     });
   }

@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Input, OnInit, Directive } from "@angular/core";
+import { ChangeDetectorRef, Input, OnDestroy, OnInit, Directive } from "@angular/core";
+import { Subscription } from "rxjs";
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from "@angular/forms";
 import { CmisObject } from "../common/model/cmisobject.model";
 import { ObjectType } from "../common/model/object-type.model";
@@ -8,7 +9,7 @@ import { Call } from "../core/call/call.model";
 import { AdMetadataComponent } from "../shared/tags/show/ad-metadata.component";
 
 @Directive()
-export abstract class DynamicComponent<T extends CmisObject> implements AdMetadataComponent, OnInit{
+export abstract class DynamicComponent<T extends CmisObject> implements AdMetadataComponent, OnInit, OnDestroy {
     @Input() data: T;
     @Input() form: FormGroup;
     public aspect: String[];
@@ -19,6 +20,12 @@ export abstract class DynamicComponent<T extends CmisObject> implements AdMetada
 
     protected control: AbstractControl;
     protected propertyName: string;
+    /** Sottoscrizioni del componente, chiuse quando la sezione viene distrutta. */
+    protected subscriptions = new Subscription();
+
+    ngOnDestroy(): void {
+      this.subscriptions.unsubscribe();
+    }
 
     ngAfterViewChecked() {
       this.changeDetectorRef.detectChanges();

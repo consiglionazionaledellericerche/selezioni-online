@@ -52,6 +52,7 @@ import { Helpers } from '../../../common/helpers/helpers';
           </ng-container>
           <div class="call-meta small text-secondary d-flex flex-wrap gap-3">
             <span *ngIf="item.numero_gu">G.U. n. {{ item.numero_gu }}<span *ngIf="item.data_gu"> del {{ item.data_gu | date:'dd/MM/yyyy' }}</span></span>
+            <span *ngIf="item.data_pubblicazione_inpa">{{ 'call.inpa_published' | translate:{ value: (item.data_pubblicazione_inpa | date:'dd/MM/yyyy') } }}</span>
             <span *ngIf="item.numero_posti">{{ 'call.numero_posti' | translate }} <strong>{{ item.numero_posti }}</strong></span>
             <span *ngIf="item.numero_max_domande">{{ 'call.numero_max_domande' | translate }} <strong>{{ item.numero_max_domande }}</strong></span>
             <span *ngIf="item.elenco_macroaree">{{ item.elenco_macroaree }}</span>

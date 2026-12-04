@@ -73,6 +73,10 @@ import { Helpers } from '../../common/helpers/helpers';
                   <dt class="col-sm-4">{{ 'layout.gazzetta' | translate }}</dt>
                   <dd class="col-sm-8">n. {{ call.numero_gu }}<span *ngIf="call.data_gu"> del {{ call.data_gu | date:'dd/MM/yyyy' }}</span></dd>
                 </ng-container>
+                <ng-container *ngIf="call.data_pubblicazione_inpa">
+                  <dt class="col-sm-4">{{ 'call.inpa' | translate }}</dt>
+                  <dd class="col-sm-8">{{ call.data_pubblicazione_inpa | date:'dd/MM/yyyy' }}</dd>
+                </ng-container>
                 <ng-container *ngIf="call.elenco_macroaree">
                   <dt class="col-sm-4">{{ 'call.elenco_macroaree' | translate }}</dt><dd class="col-sm-8">{{ call.elenco_macroaree }}</dd>
                 </ng-container>

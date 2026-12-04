@@ -17,8 +17,13 @@ export interface MultiSelectOption {
   template: `
     <div class="ms-box" [class.is-invalid]="invalid" [class.disabled]="disabled">
       <div class="ms-chips">
-        @for (option of selectedOptions(); track option.value) {
-          <span class="chip chip-simple chip-primary ms-chip">
+        @for (option of selectedOptions(); track option.value; let i = $index) {
+          <!-- ordine delle voci: trascinamento delle etichette oppure Alt + frecce sull'etichetta selezionata -->
+          <span class="chip chip-simple chip-primary ms-chip" [class.ms-sortable]="sortable()" [class.ms-drag-over]="overIndex === i && dragIndex !== i"
+                [class.ms-dragging]="dragIndex === i" [attr.draggable]="sortable() ? 'true' : null" [attr.tabindex]="sortable() ? 0 : null"
+                [attr.title]="sortable() ? ('layout.drag_to_sort' | translate) : null"
+                (dragstart)="onDragStart($event, i)" (dragover)="onDragOver($event, i)" (drop)="onDrop($event, i)" (dragend)="onDragEnd()"
+                (keydown.alt.arrowleft)="move(i, -1, $event)" (keydown.alt.arrowright)="move(i, 1, $event)">
             <span class="chip-label">{{ option.label | translate }}</span>
             @if (!disabled) {
               <button type="button" (click)="remove(option.value)" [attr.aria-label]="('layout.remove' | translate) + ' ' + (option.label | translate)">
@@ -75,6 +80,11 @@ export interface MultiSelectOption {
     .ms-box.is-invalid { border-bottom-color: #d9364f; }
     .ms-chips { display: flex; flex-wrap: wrap; gap: .35rem; flex: 1; min-width: 0; }
     .ms-chip { margin: 0; max-width: 100%; }
+    .ms-chip.ms-sortable { cursor: grab; }
+    .ms-chip.ms-sortable:active { cursor: grabbing; }
+    .ms-chip.ms-dragging { opacity: .45; }
+    .ms-chip.ms-drag-over { box-shadow: -3px 0 0 0 var(--app-primary); }
+    .ms-chip:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 1px; }
     .ms-chip .chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ms-empty { color: #5d7083; font-size: .95rem; padding-top: .2rem; }
     .ms-toggle { flex-shrink: 0; white-space: nowrap; }
@@ -130,6 +140,69 @@ export class MultiSelectComponent implements OnChanges {
 
   toggleValue(value: string): void {
     this.emit(this.isSelected(value) ? this.values.filter(v => v !== value) : [...(this.values || []), value]);
+  }
+
+  /* ---- ordinamento delle voci scelte ---- */
+
+  dragIndex: number = null;
+  overIndex: number = null;
+
+  sortable(): boolean {
+    return !this.disabled && (this.values || []).length > 1;
+  }
+
+  onDragStart(event: DragEvent, index: number): void {
+    if (!this.sortable()) {
+      return;
+    }
+    this.dragIndex = index;
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      // Firefox avvia il trascinamento solo con dei dati
+      event.dataTransfer.setData('text/plain', String(index));
+    }
+  }
+
+  onDragOver(event: DragEvent, index: number): void {
+    if (this.dragIndex === null) {
+      return;
+    }
+    event.preventDefault();
+    this.overIndex = index;
+  }
+
+  onDrop(event: DragEvent, index: number): void {
+    event.preventDefault();
+    if (this.dragIndex !== null && this.dragIndex !== index) {
+      this.reorder(this.dragIndex, index);
+    }
+    this.onDragEnd();
+  }
+
+  onDragEnd(): void {
+    this.dragIndex = null;
+    this.overIndex = null;
+  }
+
+  /** Alt + freccia: sposta la voce di una posizione mantenendo il fuoco sull'etichetta. */
+  move(index: number, delta: number, event: Event): void {
+    event.preventDefault();
+    const target = index + delta;
+    if (!this.sortable() || target < 0 || target >= this.values.length) {
+      return;
+    }
+    this.reorder(index, target);
+    setTimeout(() => {
+      const chips = this.host.nativeElement.querySelectorAll('.ms-chip');
+      (chips[target] as HTMLElement)?.focus();
+    });
+  }
+
+  private reorder(from: number, to: number): void {
+    const values = [...(this.values || [])];
+    const [item] = values.splice(from, 1);
+    values.splice(to, 0, item);
+    this.emit(values);
   }
 
   remove(value: string): void {

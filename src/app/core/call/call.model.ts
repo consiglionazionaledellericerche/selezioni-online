@@ -121,6 +121,9 @@ export class Call extends Folder {
   public numero_gu: string;
   @JsonProperty('jconon_call:data_gu_index', DateConverter, true)
   public data_gu: Date;
+  // jconon_call:aspect_inpa
+  @JsonProperty('jconon_call:data_pubblicazione_inpa', DateConverter, true)
+  public data_pubblicazione_inpa: Date;
   // jconon_call:aspect_inquadramento
   @JsonProperty('jconon_call:profilo', String, true)
   public profilo: string;
@@ -250,6 +253,7 @@ export class Call extends Folder {
       this.numero_max_domande = undefined;
       this.numero_gu = undefined;
       this.data_gu = undefined;
+      this.data_pubblicazione_inpa = undefined;
       this.profilo = undefined;
       this.elenco_macroaree = undefined;
   }

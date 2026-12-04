@@ -1,3 +1,4 @@
+import { CallLabelsService } from '../call/call-labels.service';
 import { invalidFieldsMessage } from '../../common/helpers/form-errors';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonEditComponent } from '../../common/controller/common-edit.component';
@@ -92,9 +93,14 @@ import { PrintApplicationComponent } from './print-application.component';
             </li>
           </ul>
         </div>
-        <div *ngIf="preview" class="preview-callout mx-3 mt-3 mb-0" role="status">
-          <svg class="icon icon-primary flex-shrink-0" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-info-circle"></use></svg>
-          <div><strong>{{ 'application.preview.title' | translate }}</strong> — {{ 'application.preview.info' | translate }}</div>
+        <!-- anteprima: barra fissa in alto con il ritorno alla configurazione del bando, sulla sezione di partenza -->
+        <div *ngIf="preview" class="preview-bar" role="status">
+          <svg class="icon icon-white flex-shrink-0" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-password-visible"></use></svg>
+          <div class="flex-grow-1"><strong>{{ 'application.preview.title' | translate }}</strong> — {{ 'application.preview.info' | translate }}</div>
+          <a class="btn btn-light btn-sm fw-semibold text-nowrap" [routerLink]="['/manage-call']" [queryParams]="previewBack()">
+            <svg class="icon icon-primary icon-sm me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-arrow-left"></use></svg>
+            {{ 'application.preview.back' | translate }}
+          </a>
         </div>
         <div class="card-body mt-2">  
           <div *ngIf="sectionIntro(call.elenco_sezioni_domanda[affixCompleted]) as intro" class="section-intro mx-3 mt-3 small"
@@ -212,7 +218,8 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
                      protected route: ActivatedRoute,
                      protected changeDetector: ChangeDetectorRef,
                      protected navigationService: NavigationService,
-                     protected translateService: TranslateService) {
+                     protected translateService: TranslateService,
+                     private callLabelsService: CallLabelsService) {
     super(service, router, route);
     this.subscription = this.apiMessageService.loadingEvent$.subscribe((loadingState: LoadingState) => {
       if (loadingState.url) {
@@ -228,6 +235,15 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
   
   /** Anteprima della domanda (dalla gestione del bando): nessun salvataggio, navigazione libera. */
   public preview = false;
+  /** Sezione della configurazione del bando da cui si è aperta l'anteprima. */
+  private previewTab: string;
+  private previewCallType: string;
+
+  /** Ritorno dall'anteprima alla configurazione del bando, sulla stessa sezione. */
+  public previewBack(): any {
+    return { 'call-type': this.previewCallType || (this.call && this.call.objectTypeId),
+      'cmis:objectId': this.call && this.call.objectId, tab: this.previewTab };
+  }
 
   public ngOnInit() {
     this.route.queryParams.subscribe((queryParams) => {
@@ -236,6 +252,8 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
         this.user = this.authService.getUser();
         this.affix = Array(call.elenco_sezioni_domanda.length).fill(0).map((x,i)=>i);
         this.preview = queryParams['preview'] === 'true' || queryParams['preview'] === true;
+        this.previewTab = queryParams['tab'];
+        this.previewCallType = queryParams['call-type'];
         if (this.preview) {
           // anteprima: domanda vuota non salvata, senza i controlli sul candidato del backend
           const application = this.service.buildInstance({
@@ -262,13 +280,8 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
         }, error => {
           this.entityError = error;
         });
-        this.translateService.reloadLang('it').subscribe((res) => {
-          this.callService.loadLabels(call.objectId).subscribe((labels) => {
-            if (labels) {
-              this.translateService.setTranslation('it', Helpers.convertProperties(labels), true);
-            }
-          });  
-        });
+        // etichette remote della pagina, poi quelle locali, poi quelle personalizzate del bando
+        this.callLabelsService.apply('manage-application', call.objectId);
       });  
     }); 
     this.cacheService.cache().subscribe((cache) => {

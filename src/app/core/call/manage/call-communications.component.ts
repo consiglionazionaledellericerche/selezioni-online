@@ -35,6 +35,12 @@ import {
         <svg class="icon icon-primary icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-files"></use></svg>
         {{ 'exam_sessions.title' | translate }}
       </a>
+      <!-- ricarica l'elenco dei documenti (es. stati di spedizione o consegna aggiornati in background) -->
+      <button *ngIf="section === 'documents'" type="button" class="btn btn-outline-primary me-2" [disabled]="!documents"
+              (click)="loadDocuments()">
+        <svg class="icon icon-primary icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-restore"></use></svg>
+        {{ 'communications.refresh' | translate }}
+      </button>
       <button *ngIf="section === 'documents'" type="button" class="btn btn-primary" (click)="openGenerate()">
         <svg class="icon icon-white icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-plus-circle"></use></svg>
         {{ 'communications.new.' + kind | translate }}
@@ -286,7 +292,7 @@ import {
       <div class="modal-header">
         <h2 class="modal-title h5">{{ 'communications.sign' | translate }}</h2>
       </div>
-      <form [formGroup]="signForm" (ngSubmit)="sign()">
+      <form [formGroup]="signForm" (ngSubmit)="sign()" autocomplete="off">
         <div class="modal-body pt-3">
           <p class="small">{{ 'communications.sign_info' | translate:{value: targets('GENERATO').length} }}</p>
           <div class="form-check mb-3">
@@ -294,11 +300,11 @@ import {
           </div>
           <p *ngIf="signForm.value.firmaAutomatica" class="small text-secondary">{{ 'communications.sign_auto_info' | translate }}</p>
           <div class="form-group"><label for="sign-user" class="active">{{ (signForm.value.firmaAutomatica ? 'communications.sign_user_auto' : 'communications.sign_user') | translate }} *</label>
-            <input id="sign-user" class="form-control" formControlName="userName" autocomplete="username"></div>
+            <input id="sign-user" class="form-control" formControlName="userName" name="sign-u-nofill" autocomplete="off" readonly (focus)="$any($event.target).removeAttribute('readonly')" data-lpignore="true" data-1p-ignore data-form-type="other"></div>
           <div class="form-group"><label for="sign-pwd" class="active">{{ 'communications.sign_password' | translate }} *</label>
-            <input id="sign-pwd" type="password" class="form-control" formControlName="password" autocomplete="current-password"></div>
+            <input id="sign-pwd" type="password" class="form-control" formControlName="password" name="sign-p-nofill" autocomplete="new-password" readonly (focus)="$any($event.target).removeAttribute('readonly')" data-lpignore="true" data-1p-ignore data-form-type="other"></div>
           <div class="form-group"><label for="sign-otp" class="active">{{ (signForm.value.firmaAutomatica ? 'communications.sign_otp_auto' : 'communications.sign_otp') | translate }} *</label>
-            <input id="sign-otp" class="form-control" formControlName="otp" autocomplete="one-time-code"></div>
+            <input id="sign-otp" class="form-control" formControlName="otp" name="sign-o-nofill" autocomplete="off" readonly (focus)="$any($event.target).removeAttribute('readonly')" data-lpignore="true" data-1p-ignore data-form-type="other"></div>
         </div>
         <div class="modal-footer d-flex justify-content-between">
           <button type="button" class="btn btn-outline-secondary" (click)="modalRef?.hide()" translate>button.cancel</button>
@@ -312,7 +318,7 @@ import {
       <div class="modal-header">
         <h2 class="modal-title h5">{{ 'communications.send' | translate }}</h2>
       </div>
-      <form [formGroup]="sendForm" (ngSubmit)="send()">
+      <form [formGroup]="sendForm" (ngSubmit)="send()" autocomplete="off">
         <div class="modal-body pt-3">
           <p class="small">{{ 'communications.send_info' | translate:{value: sendable().length} }}</p>
           <div *ngIf="targets('GENERATO').length" class="alert alert-warning small mb-4">{{ 'communications.send_unsigned' | translate:{value: targets('GENERATO').length} }}</div>
@@ -329,9 +335,9 @@ import {
           </div>
           <ng-container *ngIf="sendForm.value.pec">
             <div class="form-group"><label for="pec-user" class="active">{{ 'communications.pec_user' | translate }}</label>
-              <input id="pec-user" class="form-control" formControlName="userNamePEC" autocomplete="username"></div>
+              <input id="pec-user" class="form-control" formControlName="userNamePEC" name="pec-u-nofill" autocomplete="off" readonly (focus)="$any($event.target).removeAttribute('readonly')" data-lpignore="true" data-1p-ignore data-form-type="other"></div>
             <div class="form-group"><label for="pec-pwd" class="active">{{ 'communications.pec_password' | translate }}</label>
-              <input id="pec-pwd" type="password" class="form-control" formControlName="passwordPEC" autocomplete="current-password"></div>
+              <input id="pec-pwd" type="password" class="form-control" formControlName="passwordPEC" name="pec-p-nofill" autocomplete="new-password" readonly (focus)="$any($event.target).removeAttribute('readonly')" data-lpignore="true" data-1p-ignore data-form-type="other"></div>
           </ng-container>
         </div>
         <div class="modal-footer d-flex justify-content-between">

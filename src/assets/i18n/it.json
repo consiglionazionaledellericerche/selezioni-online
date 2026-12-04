@@ -369,6 +369,7 @@
     }
   },
   "communications": {
+    "refresh": "Aggiorna",
     "new": {
       "convocazioni": "Nuova convocazione",
       "esclusioni": "Nuova esclusione",
@@ -533,7 +534,14 @@
     "info": "Le estrazioni usano i filtri impostati nell'elenco delle domande. Al termine dell'elaborazione riceverai per email il link per scaricare il file."
   },
   "layout": {
+    "drag_to_sort": "Trascina per cambiare l'ordine (oppure Alt + frecce)",
     "mega": {
+      "date_from": "dal",
+      "date_to": "al",
+      "commission_enabled": "Abilitato come commissario",
+      "commission_member": "Componente della commissione",
+      "commission_enabled_badge": "Abilitato",
+      "commission_enabled_info": "Sei abilitato come commissario: puoi consultare e valutare le domande",
       "new_call": "Nuovo bando",
       "no_calls": "Non hai ancora creato bandi: scegli a destra la tipologia del nuovo bando.",
       "manager": "Gestore",
@@ -647,6 +655,7 @@
     "call_deadline_expired": "Scaduto il"
   },
   "call_manage": {
+    "publication": {"gu": "Pubblicazione in Gazzetta Ufficiale", "numero_gu": "Numero Gazzetta Ufficiale", "data_gu": "Data Gazzetta Ufficiale", "inpa": "Pubblicazione sul portale inPA", "data_inpa": "Data di pubblicazione sul portale inPA"},
     "restore": "Ripristina",
     "restore_hint": "Annulla le modifiche non salvate e torna ai valori dell'ultimo salvataggio",
     "restored": "Ripristinati i valori dell'ultimo salvataggio.",
@@ -654,6 +663,11 @@
     "view_detail": "Dettaglio",
     "actions": "Azioni",
     "block": {
+      "application_sections": "Sezioni della domanda",
+      "products": "Prodotti",
+      "anonymous": "Schede anonime",
+      "winner": "Vincitore",
+      "publication": "Pubblicazione",
       "application_structure": "Struttura della domanda",
       "options": "Opzioni",
       "reminder_payment": "Sollecito, pagamento e blocco dell'invio",
@@ -1031,6 +1045,8 @@
     }
   },
   "call": {
+    "inpa": "Portale inPA",
+    "inpa_published": "Pubblicato sul portale inPA il {{value}}",
     "attivi": "Attivi",
     "scaduti": "Scaduti",
     "tutti": "Tutti",
@@ -1084,8 +1100,10 @@
     "closed": "Chiuso"
   },
   "application": {
+    "integration": {"type": "Tipo di documento", "upload": "Aggiungi allegato"},
     "error_title": "Impossibile aprire la domanda",
     "preview": {
+      "back": "Torna alla configurazione del bando",
       "title": "Anteprima della domanda",
       "info": "così la vedranno i candidati; i dati inseriti non vengono salvati.",
       "not_saved": "non salvato",
@@ -2655,6 +2673,8 @@
     "soppresso": "soppresso nel {{anno}}"
   },
   "segnaposto": {
+    "search": "Cerca segnaposto",
+    "not_found": "Nessun segnaposto trovato",
     "choose": "Inserisci un segnaposto…",
     "insert": "Inserisci",
     "info": "Il segnaposto viene sostituito con il dato della domanda o del bando."

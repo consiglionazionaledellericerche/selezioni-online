@@ -21,7 +21,13 @@ import { STATE_PROPERTY, CommunicationKind } from '../call-communications.servic
         <p class="mb-0 text-secondary">{{ 'overview.subtitle' | translate }}</p>
       </div>
     </div>
-    <ul class="nav nav-tabs mt-3" role="tablist">
+    <div class="d-flex justify-content-end mt-3">
+      <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="loading" (click)="refresh()">
+        <svg class="icon icon-primary icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-restore"></use></svg>
+        {{ 'communications.refresh' | translate }}
+      </button>
+    </div>
+    <ul class="nav nav-tabs mt-2" role="tablist">
       @for (k of kinds; track k) {
         <li class="nav-item">
           <a class="nav-link d-flex align-items-center gap-2" href="javascript:void(0)" role="tab" [class.active]="k === kind"
@@ -121,6 +127,12 @@ export class CommunicationsOverviewComponent implements OnInit {
       this.items = this.items || [];
       this.loading = false;
     });
+  }
+
+  /** Ricarica conteggi ed elenco della scheda corrente dalla prima pagina. */
+  refresh(): void {
+    this.manageCallService.communicationsCount().subscribe(counts => this.counts = counts || {});
+    this.load(true);
   }
 
   more(): void {

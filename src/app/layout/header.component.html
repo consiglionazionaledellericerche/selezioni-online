@@ -146,134 +146,144 @@
       </li>
     }
     @if (managerCalls.length || newCallGroups.length) {
-      <li class="nav-item dropdown megamenu" [class.show]="openMega === 'manager'">
+      <!-- pannello "Gestore": elenco compatto dei bandi gestiti e, a lato, la creazione di un nuovo bando -->
+      <li class="nav-item dropdown nav-panel-item" [class.show]="openMega === 'manager'">
         <button type="button" class="nav-link dropdown-toggle" [class.active]="openMega === 'manager'"
                 [attr.aria-expanded]="openMega === 'manager'" (click)="toggleMega('manager', $event)">
           <span>{{ 'layout.mega.manager' | translate }}</span>
           <svg class="icon icon-xs ms-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-expand"></use></svg>
         </button>
-        <div class="dropdown-menu" [class.show]="openMega === 'manager'">
-          <it-megamenu mode="left-section">
-            <div megamenuLeftZone>
-              <h3 class="h5 mega-title">{{ 'layout.mega.manager' | translate }}</h3>
-              <p class="small mb-3">{{ 'layout.mega.manager_info' | translate }}</p>
-              <a class="mega-more" routerLink="/search" (click)="closeMega()">
+        <div class="dropdown-menu nav-panel" [class.nav-panel-wide]="newCallGroups.length" [class.show]="openMega === 'manager'">
+          <div class="nav-panel-head">
+            <div>
+              <div class="nav-panel-title">{{ 'layout.mega.manager' | translate }}</div>
+              <div class="nav-panel-info">{{ 'layout.mega.manager_info' | translate }}</div>
+            </div>
+          </div>
+          <div class="nav-panel-body">
+            <div class="nav-panel-main">
+              @if (!managerCalls.length) {
+                <p class="nav-panel-empty">{{ 'layout.mega.no_calls' | translate }}</p>
+              }
+              <ul class="nav-panel-list">
+                @for (call of managerCalls; track call.objectId) {
+                  <li>
+                    <a class="nav-panel-row" [routerLink]="['/manage-call']"
+                       [queryParams]="{ 'call-type': call.objectTypeId, 'cmis:objectId': call.objectId }" (click)="closeMega()">
+                      <span class="nav-panel-dot" [class.is-on]="call.pubblicato" aria-hidden="true"></span>
+                      <span class="nav-panel-text">
+                        <span class="nav-panel-code">{{ call.codice }}</span>
+                        <span class="nav-panel-sub">{{ call.objectTypeId | translate }}</span>
+                        @if (call.dataInizio || call.dataFine) {
+                          <span class="nav-panel-sub nav-panel-dates">
+                            @if (call.dataInizio) {
+                              {{ 'layout.mega.date_from' | translate }} {{ call.dataInizio | date:'dd/MM/yyyy' }}
+                            }
+                            @if (call.dataFine) {
+                              {{ 'layout.mega.date_to' | translate }} {{ call.dataFine | date:'dd/MM/yyyy HH:mm' }}
+                            }
+                          </span>
+                        }
+                      </span>
+                      <span class="nav-panel-state" [class.is-on]="call.pubblicato">
+                        {{ (call.pubblicato ? 'call_manage.published' : 'call_manage.not_published') | translate }}
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+              <a class="nav-panel-footer" routerLink="/search" (click)="closeMega()">
                 {{ 'layout.mega.all_calls' | translate }}
                 <svg class="icon icon-xs icon-primary ms-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-arrow-right"></use></svg>
               </a>
             </div>
-            <ng-container megamenuLinkList>
-              @if (!managerCalls.length) {
-                <div class="col-12 col-lg-8">
-                  <p class="small text-secondary mt-3">{{ 'layout.mega.no_calls' | translate }}</p>
-                </div>
-              }
-              @for (column of columns(managerCalls); track $index) {
-                <div class="col-12" [class.col-lg-4]="newCallGroups.length" [class.col-lg-6]="!newCallGroups.length">
-                  <div class="link-list-wrapper">
-                    <ul class="link-list">
-                      @for (call of column; track call.objectId) {
-                        <li>
-                          <a class="list-item mega-call" [routerLink]="['/manage-call']"
-                             [queryParams]="{ 'call-type': call.objectTypeId, 'cmis:objectId': call.objectId }" (click)="closeMega()">
-                            <span class="mega-call-code">{{ call.codice }}</span>
-                            <span class="mega-call-meta">
-                              {{ call.objectTypeId | translate }}
-                              <span class="badge rounded-pill ms-1" [class.bg-success]="call.pubblicato" [class.bg-secondary]="!call.pubblicato">
-                                {{ (call.pubblicato ? 'call_manage.published' : 'call_manage.not_published') | translate }}
-                              </span>
-                            </span>
-                          </a>
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                </div>
-              }
-              @if (newCallGroups.length) {
-                <div class="col-12 col-lg-4 mega-new-call">
-                  <div class="link-list-wrapper">
-                    <h4 class="mega-section-title">{{ 'layout.mega.new_call' | translate }}</h4>
-                    @for (group of newCallGroups; track $index) {
-                      @if ($any(group).key) {
-                        <div class="mega-group-title">{{ typeLabel($any(group).key, group.label) }}</div>
-                      }
-                      <ul class="link-list">
-                        @for (type of group.items; track type.key) {
-                          <li>
-                            <a class="list-item" [routerLink]="['/manage-call']" [queryParams]="{ 'call-type': type.key }" (click)="closeMega()">
-                              <svg class="icon icon-xs icon-primary me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-plus-circle"></use></svg>
-                              <span>{{ typeLabel(type.key, type.label) }}</span>
-                            </a>
-                          </li>
-                        }
-                      </ul>
+            @if (newCallGroups.length) {
+              <aside class="nav-panel-aside">
+                <div class="nav-panel-aside-title">{{ 'layout.mega.new_call' | translate }}</div>
+                @for (group of newCallGroups; track $index) {
+                  @if ($any(group).key) {
+                    <div class="nav-panel-group">{{ typeLabel($any(group).key, group.label) }}</div>
+                  }
+                  <ul class="nav-panel-new">
+                    @for (type of group.items; track type.key) {
+                      <li>
+                        <a [routerLink]="['/manage-call']" [queryParams]="{ 'call-type': type.key }" (click)="closeMega()">
+                          <svg class="icon icon-xs icon-primary me-2" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-plus-circle"></use></svg>
+                          <span>{{ typeLabel(type.key, type.label) }}</span>
+                        </a>
+                      </li>
                     }
-                  </div>
-                </div>
-              }
-            </ng-container>
-          </it-megamenu>
+                  </ul>
+                }
+              </aside>
+            }
+          </div>
         </div>
       </li>
     }
     @if (commissionCalls.length) {
-      <li class="nav-item dropdown megamenu" [class.show]="openMega === 'commission'">
+      <!-- pannello "Commissioni": bandi di cui si è commissari, con profilo, sede e scadenza -->
+      <li class="nav-item dropdown nav-panel-item" [class.show]="openMega === 'commission'">
         <button type="button" class="nav-link dropdown-toggle" [class.active]="openMega === 'commission'"
                 [attr.aria-expanded]="openMega === 'commission'" (click)="toggleMega('commission', $event)">
           <span>{{ 'layout.mega.commission' | translate }}</span>
           <svg class="icon icon-xs ms-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-expand"></use></svg>
         </button>
-        <div class="dropdown-menu" [class.show]="openMega === 'commission'">
-          <it-megamenu mode="left-section">
-            <div megamenuLeftZone>
-              <h3 class="h5 mega-title">{{ 'layout.mega.commission' | translate }}</h3>
-              <p class="small mb-3">{{ 'layout.mega.commission_info' | translate }}</p>
+        <div class="dropdown-menu nav-panel" [class.show]="openMega === 'commission'">
+          <div class="nav-panel-head">
+            <div>
+              <div class="nav-panel-title">{{ 'layout.mega.commission' | translate }}</div>
+              <div class="nav-panel-info">{{ 'layout.mega.commission_info' | translate }}</div>
+            </div>
+          </div>
+          <div class="nav-panel-body">
+            <div class="nav-panel-main">
+              <ul class="nav-panel-list">
+                @for (call of commissionOnlyCalls; track call.id; let i = $index) {
+                  <!-- bandi in cui si è abilitati come commissario (nel gruppo della commissione) prima degli altri -->
+                  @if (hasCommissionSections && (i === 0 || call.abilitato !== commissionOnlyCalls[i - 1].abilitato)) {
+                    <li class="nav-panel-section" [class.is-enabled]="call.abilitato">
+                      {{ (call.abilitato ? 'layout.mega.commission_enabled' : 'layout.mega.commission_member') | translate }}
+                    </li>
+                  }
+                  <li>
+                    <a class="nav-panel-row" [class.is-enabled]="call.abilitato" [routerLink]="['/call-detail']" [queryParams]="{ callCode: call.title }" (click)="closeMega()">
+                      <span class="nav-panel-dot" [class.is-on]="call.dataFine && !isPast(call.dataFine)" aria-hidden="true"></span>
+                      <span class="nav-panel-text">
+                        <span class="nav-panel-code">
+                          {{ call.title }}
+                          @if (call.abilitato) {
+                            <span class="nav-panel-enabled" [title]="'layout.mega.commission_enabled_info' | translate">
+                              <svg class="icon icon-xs" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-check-circle"></use></svg>
+                              {{ 'layout.mega.commission_enabled_badge' | translate }}
+                            </span>
+                          }
+                        </span>
+                        @if (call.profilo || call.struttura || call.sede) {
+                          <span class="nav-panel-desc">{{ call.profilo }}{{ call.profilo && (call.struttura || call.sede) ? ' · ' : '' }}{{ call.struttura || call.sede }}</span>
+                        }
+                        @if (call.objectTypeId) {
+                          <span class="nav-panel-sub">{{ call.objectTypeId | translate }}</span>
+                        }
+                      </span>
+                      @if (call.dataFine) {
+                        <span class="nav-panel-state" [class.is-on]="!isPast(call.dataFine)">
+                          {{ (isPast(call.dataFine) ? 'call.data_fine_invio_domande_scaduto' : 'call.data_fine_invio_domande') | translate }}
+                          {{ call.dataFine | date:'dd/MM/yyyy' }}
+                        </span>
+                      }
+                    </a>
+                  </li>
+                }
+              </ul>
               @if (hasCommissionGender) {
-                <a class="mega-more" routerLink="/commission-gender" (click)="closeMega()">
+                <a class="nav-panel-footer" routerLink="/commission-gender" (click)="closeMega()">
                   {{ 'layout.mega.commission_gender' | translate }}
                   <svg class="icon icon-xs icon-primary ms-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-arrow-right"></use></svg>
                 </a>
               }
             </div>
-            <ng-container megamenuLinkList>
-              @for (column of columns(commissionOnlyCalls); track $index) {
-                <div class="col-12 col-lg-6">
-                  <div class="link-list-wrapper">
-                    <ul class="link-list">
-                      @for (call of column; track call.id) {
-                        <li>
-                          @if (call.id === 'commission-gender') {
-                            <a class="list-item mega-call" routerLink="/commission-gender" (click)="closeMega()">
-                              <span class="mega-call-code">{{ 'layout.mega.commission_gender' | translate }}</span>
-                            </a>
-                          } @else {
-                            <a class="list-item mega-call" [routerLink]="['/call-detail']" [queryParams]="{ callCode: call.title }" (click)="closeMega()">
-                              <span class="mega-call-code">{{ call.title }}</span>
-                              @if (call.profilo || call.struttura || call.sede) {
-                                <span class="mega-call-desc">{{ call.profilo }}{{ call.profilo && (call.struttura || call.sede) ? ' — ' : '' }}{{ call.struttura || call.sede }}</span>
-                              }
-                              <span class="mega-call-meta">
-                                @if (call.objectTypeId) {
-                                  {{ call.objectTypeId | translate }}
-                                }
-                                @if (call.dataFine) {
-                                  <span class="badge rounded-pill ms-1" [class.bg-secondary]="isPast(call.dataFine)" [class.bg-success]="!isPast(call.dataFine)">
-                                    {{ (isPast(call.dataFine) ? 'call.data_fine_invio_domande_scaduto' : 'call.data_fine_invio_domande') | translate }}
-                                    {{ call.dataFine | date:'dd/MM/yyyy' }}
-                                  </span>
-                                }
-                              </span>
-                            </a>
-                          }
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                </div>
-              }
-            </ng-container>
-          </it-megamenu>
+          </div>
         </div>
       </li>
     }

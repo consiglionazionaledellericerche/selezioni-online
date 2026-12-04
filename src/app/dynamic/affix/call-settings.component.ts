@@ -1,3 +1,4 @@
+import { clearWhenHidden } from '../../common/helpers/clear-hidden';
 import { CallSectionFields } from '../../core/call/call-section-fields';
 import { CallBulkinfoService } from '../../core/call/call-bulkinfo.service';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
@@ -67,9 +68,25 @@ export function hasAspect(call: Call, aspect: string): boolean {
         <fieldset class="form-block">
           <legend class="form-block-title">{{ 'call_manage.block.options' | translate }}</legend>
           <div class="row g-3">
-            <ng-container *ngFor="let flag of flags"><div class="col-lg-6" *ngIf="section.shows('jconon_call:' + flag)">
-              <app-control-toggle [inline]="true" [label]="'label.jconon_call.' + flag | translate"
-                [formControlName]="'jconon_call:' + flag"></app-control-toggle>
+            <!-- ogni opzione in un pannello, come le dichiarazioni della domanda; i campi che ne dipendono stanno dentro -->
+            <ng-container *ngFor="let flag of flags"><div class="col-lg-6" *ngIf="section.shows('jconon_call:' + flag)"
+                [class.col-lg-12]="hasDetails(flag) && isChecked(flag)">
+              <div class="config-panel h-100">
+                <app-control-toggle [inline]="true" [label]="'label.jconon_call.' + flag | translate"
+                  [formControlName]="'jconon_call:' + flag"></app-control-toggle>
+                <div class="config-panel-body row g-3" *ngIf="flag === 'pagamento_pagopa' && isChecked(flag)">
+                  <div class="form-group col-md-6">
+                    <app-control-text type="number" [inline]="true" [showValidation]="true"
+                      [label]="'label.jconon_call.importo_pagamento_pagopa' | translate" formControlName="jconon_call:importo_pagamento_pagopa"></app-control-text>
+                  </div>
+                </div>
+                <div class="config-panel-body row g-3" *ngIf="flag === 'blocco_invio_domande' && isChecked(flag)">
+                  <div class="form-group col-12">
+                    <app-control-textarea [inline]="true" [rows]="3" [label]="'label.jconon_call.blocco_invio_domande_message' | translate"
+                      formControlName="jconon_call:blocco_invio_domande_message"></app-control-textarea>
+                  </div>
+                </div>
+              </div>
             </div></ng-container>
           </div>
         </fieldset>
@@ -80,14 +97,6 @@ export function hasAspect(call: Call, aspect: string): boolean {
             <div class="form-group col-md-6" *ngIf="section.shows('jconon_call:num_giorni_mail_sollecito')">
               <app-control-text type="number" [inline]="true" [showValidation]="true"
                 [label]="'label.jconon_call.num_giorni_mail_sollecito' | translate" formControlName="jconon_call:num_giorni_mail_sollecito"></app-control-text>
-            </div>
-            <div class="form-group col-md-6" *ngIf="isChecked('pagamento_pagopa')">
-              <app-control-text type="number" [inline]="true" [showValidation]="true"
-                [label]="'label.jconon_call.importo_pagamento_pagopa' | translate" formControlName="jconon_call:importo_pagamento_pagopa"></app-control-text>
-            </div>
-            <div class="form-group col-12" *ngIf="isChecked('blocco_invio_domande')">
-              <app-control-textarea [inline]="true" [rows]="3" [label]="'label.jconon_call.blocco_invio_domande_message' | translate"
-                formControlName="jconon_call:blocco_invio_domande_message"></app-control-textarea>
             </div>
           </div>
         </fieldset>
@@ -140,6 +149,9 @@ export class JcononAffixCallSettingsComponent extends DynamicComponent<Call> {
       this.form.addControl('jconon_call:numero_max_domande',
         new FormControl(this.data.numero_max_domande, [Helpers.patternValidator(/^[0-9]*$/, { onlyNumber: true })]));
       this.form.addControl('jconon_call:group_multiple_application', new FormControl(data.group_multiple_application));
+      // "bando multiplo" spento: le sue impostazioni scompaiono e vengono ripulite
+      this.subscriptions.add(clearWhenHidden(this.form, this.macroControl,
+        ['jconon_call:numero_max_domande', 'jconon_call:group_multiple_application'], value => !!value));
       this.form.addControl('jconon_call:elenco_sezioni_domanda', new FormControl(this.data.elenco_sezioni_domanda || []));
       this.form.addControl('jconon_call:elenco_field_not_required', new FormControl(this.data.elenco_field_not_required || []));
       this.form.addControl('jconon_call:elenco_lingue_da_conoscere', new FormControl(data.elenco_lingue_da_conoscere || []));
@@ -157,6 +169,11 @@ export class JcononAffixCallSettingsComponent extends DynamicComponent<Call> {
 
     public isBandoMultiplo(): boolean {
       return this.form.controls[this.macroControl].value;
+    }
+
+    /** Opzioni con campi propri (importo del pagamento, messaggio di blocco): accese occupano tutta la riga. */
+    public hasDetails(flag: string): boolean {
+      return flag === 'pagamento_pagopa' || flag === 'blocco_invio_domande';
     }
 
     public isChecked(flag: string): boolean {

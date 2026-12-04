@@ -1,3 +1,4 @@
+import { clearWhenHidden } from '../../common/helpers/clear-hidden';
 import { ASPECT_CONTROL_PREFIX } from '../../core/call/manage-call.service';
 import { ASPECT_MACRO_CALL, hasAspect } from './call-settings.component';
 import { CallSectionFields } from '../../core/call/call-section-fields';
@@ -21,7 +22,7 @@ import { Sede } from '../../common/model/sede.model';
     selector: 'affix_tabCallDetail',
     template: `
       <form [formGroup]="form" *ngIf="isLoaded()" class="call-detail-form">
-        <div class="d-flex justify-content-end english-toggle">
+        <div class="config-panel english-toggle">
           <app-control-toggle [inline]="true" [label]="'label.jconon_call.english_call_toggle' | translate"
             formControlName="english_call_toggle"></app-control-toggle>
         </div>
@@ -31,8 +32,10 @@ import { Sede } from '../../common/model/sede.model';
           <div class="row g-3">
             <!-- bando multiplo (macro bando, con bandi figli): come nella sezione I del legacy; non per i bandi figli -->
             <div class="col-12" *ngIf="shows('aspect_macro_call') && !data.has_macro_call">
-              <app-control-toggle [inline]="true" [label]="'label.jconon_call.aspect_macro_call' | translate"
-                [formControlName]="macroControl"></app-control-toggle>
+              <div class="config-panel">
+                <app-control-toggle [inline]="true" [label]="'label.jconon_call.aspect_macro_call' | translate"
+                  [formControlName]="macroControl"></app-control-toggle>
+              </div>
             </div>
             <div class="form-group col-md-8 col-lg-4">
               <app-control-text type="text" [inline]="true" [showValidation]="true" [label]="'label.jconon_call.codice' | translate"
@@ -81,22 +84,23 @@ import { Sede } from '../../common/model/sede.model';
         <fieldset class="form-block">
           <legend class="form-block-title">{{ 'call_manage.block.place' | translate }}</legend>
           <div class="row g-3">
-            <div class="form-group col-12" *ngIf="sedi.length > 0 && shows('jconon_call:sede_id')">
+            <div class="form-group col-12" *ngIf="!isEmployees && sedi.length > 0 && shows('jconon_call:sede_id')">
               <app-control-select-model [inline]="true" [label]="'label.jconon_call.sede_id' | translate" [labelactive]="'true'"
                 (onChangeEvent)="onChangeSede($event)" [items]="sedi" [showValidation]="true" [allowClear]="true"
                 [placeholder]="'label.jconon_call.sede_id_placeholder' | translate" formControlName="jconon_call:sede_id">
               </app-control-select-model>
             </div>
-            <div class="form-group col-lg-6">
+            <div class="form-group col-lg-6" *ngIf="!isEmployees">
               <app-control-text type="text" [inline]="true" [labelactive]="true" [disabled]="sedi.length > 0 && !canEditPlace"
                 [label]="'label.jconon_call.struttura_destinataria' | translate" formControlName="jconon_call:struttura_destinataria"></app-control-text>
             </div>
-            <div class="form-group col-lg-6">
-              <app-control-text type="text" [inline]="true" [labelactive]="true" [disabled]="sedi.length > 0 && !canEditPlace"
+            <!-- selezioni per dipendenti: solo la struttura di riferimento, libera per tutti -->
+            <div class="form-group" [ngClass]="isEmployees ? 'col-lg-12' : 'col-lg-6'">
+              <app-control-text type="text" [inline]="true" [labelactive]="true" [disabled]="!isEmployees && sedi.length > 0 && !canEditPlace"
                 [label]="'label.jconon_call.sede' | translate" formControlName="jconon_call:sede"></app-control-text>
             </div>
             <ng-container *ngIf="isEnglishCallToggle()">
-              <div class="form-group col-lg-6">
+              <div class="form-group col-lg-6" *ngIf="!isEmployees">
                 <app-control-text type="text" [inline]="true" [label]="'label.jconon_call.struttura_destinataria_en' | translate"
                   formControlName="jconon_call:struttura_destinataria_en"></app-control-text>
               </div>
@@ -150,6 +154,41 @@ import { Sede } from '../../common/model/sede.model';
             </div>
           </div>
         </fieldset>
+
+        <!-- pubblicazione in Gazzetta Ufficiale e sul portale inPA (aspect jconon_call:aspect_gu e jconon_call:aspect_inpa) -->
+        <fieldset class="form-block">
+          <legend class="form-block-title">{{ 'call_manage.block.publication' | translate }}</legend>
+          <div class="row g-3">
+            <div class="col-12">
+              <div class="config-panel">
+                <app-control-toggle [inline]="true" [label]="'call_manage.publication.gu' | translate"
+                  [formControlName]="guControl"></app-control-toggle>
+                <div class="config-panel-body row g-3" *ngIf="form.value[guControl]">
+                  <div class="form-group col-md-6">
+                    <app-control-text type="text" [inline]="true" [showValidation]="true" [label]="'call_manage.publication.numero_gu' | translate"
+                      formControlName="jconon_call:numero_gu"></app-control-text>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <app-control-datepicker [inline]="true" [showValidation]="true" [label]="'call_manage.publication.data_gu' | translate"
+                      formControlName="jconon_call:data_gu_index"></app-control-datepicker>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="config-panel">
+                <app-control-toggle [inline]="true" [label]="'call_manage.publication.inpa' | translate"
+                  [formControlName]="inpaControl"></app-control-toggle>
+                <div class="config-panel-body row g-3" *ngIf="form.value[inpaControl]">
+                  <div class="form-group col-md-6">
+                    <app-control-datepicker [inline]="true" [showValidation]="true" [label]="'call_manage.publication.data_inpa' | translate"
+                      formControlName="jconon_call:data_pubblicazione_inpa"></app-control-datepicker>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </fieldset>
       </form>
     `
   })
@@ -177,6 +216,9 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
      */
     /** Controllo che aggiunge o toglie l'aspect del macro bando (bando multiplo). */
     public readonly macroControl = ASPECT_CONTROL_PREFIX + ASPECT_MACRO_CALL;
+    /** Pubblicazione in Gazzetta Ufficiale e sul portale inPA: interruttori che aggiungono o tolgono l'aspect. */
+    public readonly guControl = ASPECT_CONTROL_PREFIX + 'P:jconon_call:aspect_gu';
+    public readonly inpaControl = ASPECT_CONTROL_PREFIX + 'P:jconon_call:aspect_inpa';
 
     /** Campi in più dell'installazione (form del bulkinfo, vedi src/brand). */
     public readonly extraForm = BRAND.callExtraForms.detail;
@@ -199,13 +241,18 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
       return this.handled;
     }
 
+    /** Selezioni per dipendenti CNR: niente sede di lavoro (né prescelta né libera), solo la struttura di riferimento. */
+    public get isEmployees(): boolean {
+      return this.data && this.data.objectTypeId === 'F:jconon_call_employees:folder';
+    }
+
     /** Amministratori e gruppo CONCORSI: sede facoltativa e sede di lavoro/struttura modificabili a mano. */
     public get canEditPlace(): boolean {
       return ManageCallService.isConcorsi(this.authService.getUser());
     }
 
     private loadSedi(): void {
-      if (!this.shows('jconon_call:sede_id')) {
+      if (this.isEmployees || !this.shows('jconon_call:sede_id')) {
         this.sedi = [];
         this.sediLabel = [];
         return;
@@ -272,7 +319,7 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
       // obbligatoria tranne che per amministratori e gruppo CONCORSI (controllo anche nel backend)
       this.form.addControl(this.macroControl, new FormControl(hasAspect(this.data, ASPECT_MACRO_CALL)));
       this.form.addControl('jconon_call:sede_id', 
-        new FormControl(this.data.sede_id, this.canEditPlace || !this.shows('jconon_call:sede_id') ? null : Validators.required));
+        new FormControl(this.data.sede_id, this.canEditPlace || this.isEmployees || !this.shows('jconon_call:sede_id') ? null : Validators.required));
 
       // una sede di lavoro salvata come "undefined" (sede senza città) si mostra vuota
       this.form.addControl('jconon_call:struttura_destinataria', 
@@ -283,6 +330,10 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
         new FormControl(this.data.sede));
       this.form.addControl('jconon_call:sede_en', 
         new FormControl(this.data.sede_en));
+      // testi in inglese nascosti: si ripuliscono
+      this.subscriptions.add(clearWhenHidden(this.form, 'english_call_toggle',
+        ['jconon_call:descrizione_en', 'jconon_call:descrizione_ridotta_en', 'jconon_call:struttura_destinataria_en',
+         'jconon_call:sede_en', 'jconon_call:requisiti_link_en', 'jconon_call:requisiti_en'], value => !!value));
 
       if (!this.data.isDirector()) {
         this.form.addControl('jconon_call:profilo', new FormControl(this.data.profilo));
@@ -304,6 +355,38 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
         new FormControl({ value: this.data.data_inizio_invio_domande_initial || this.data.data_inizio_invio_domande, disabled: !!this.data.pubblicato }));
       this.form.addControl('jconon_call:data_fine_invio_domande',
         new FormControl({ value: this.data.data_fine_invio_domande_initial || this.data.data_fine_invio_domande, disabled: !!this.data.pubblicato }));
+      this.addPublication();
+    }
+
+    /**
+     * Pubblicazione in Gazzetta Ufficiale (numero e data) e sul portale inPA (data), come gli aspect del legacy:
+     * con l'interruttore spento i campi scompaiono, vengono ripuliti e disattivati (non salvati né validati);
+     * acceso, sono obbligatori.
+     */
+    private addPublication(): void {
+      const gu = hasAspect(this.data, 'P:jconon_call:aspect_gu');
+      const inpa = hasAspect(this.data, 'P:jconon_call:aspect_inpa');
+      this.form.addControl(this.guControl, new FormControl(gu));
+      this.form.addControl('jconon_call:numero_gu', new FormControl({ value: this.data.numero_gu ?? null, disabled: !gu }, Validators.required));
+      this.form.addControl('jconon_call:data_gu_index', new FormControl({ value: this.data.data_gu ?? null, disabled: !gu }, Validators.required));
+      this.form.addControl(this.inpaControl, new FormControl(inpa));
+      this.form.addControl('jconon_call:data_pubblicazione_inpa',
+        new FormControl({ value: this.data.data_pubblicazione_inpa ?? null, disabled: !inpa }, Validators.required));
+      const toggle = (control: string, fields: string[]) => this.subscriptions.add(
+        this.form.get(control).valueChanges.subscribe(on => fields.forEach(name => {
+          const field = this.form.get(name);
+          if (on) {
+            field.enable({ emitEvent: false });
+          } else {
+            // già vuoto (es. all'apertura della sezione): nessuna scrittura, il form non risulta modificato
+            if (field.value !== null && field.value !== undefined && field.value !== '') {
+              field.setValue(null, { emitEvent: false });
+            }
+            field.disable({ emitEvent: false });
+          }
+        })));
+      toggle(this.guControl, ['jconon_call:numero_gu', 'jconon_call:data_gu_index']);
+      toggle(this.inpaControl, ['jconon_call:data_pubblicazione_inpa']);
     }
 
     public isEnglishCallToggle(): boolean {

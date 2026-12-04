@@ -367,7 +367,7 @@ export class ManageCallService {
 
   /* Menu "Gestore" e "Commissioni" */
 
-  /** Bandi creati dall'utente, i più recenti per primi. */
+  /** Bandi creati dall'utente, dal più recente (il backend ne restituisce al massimo 50). */
   managerCalls(limit = 12): Observable<any[]> {
     return this.configService.getApiBase().pipe(
       switchMap(apiBase => this.httpClient.get<any[]>(apiBase + ManageCallService.URL + '/managers', { params: new HttpParams().set('limit', String(limit)) })),

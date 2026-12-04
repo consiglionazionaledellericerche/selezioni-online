@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, HostListener, OnInit} from '@angular/core';
 import {NavigationEnd, NavigationStart, Router} from '@angular/router';
 import {Location, PopStateEvent} from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
@@ -29,6 +29,26 @@ export class AppComponent implements OnInit {
           }
         });
       });
+    });
+  }
+
+  /**
+   * Pannelli dei filtri fissi (.filters-sticky): se sono più alti dello schermo non hanno una barra propria ma scorrono
+   * con la pagina finché non se ne vede il fondo, poi restano fermi (top negativo); se entrano nello schermo restano
+   * fissi sotto l'intestazione.
+   */
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  @HostListener('document:click')
+  @HostListener('document:keyup')
+  stickFilters() {
+    if (typeof window === 'undefined' || !window.matchMedia('(min-width: 992px)').matches) {
+      return;
+    }
+    const header = 72, bottom = 16;
+    document.querySelectorAll<HTMLElement>('.filters-sticky').forEach(element => {
+      const top = Math.min(header, window.innerHeight - element.offsetHeight - bottom);
+      element.style.top = top + 'px';
     });
   }
 

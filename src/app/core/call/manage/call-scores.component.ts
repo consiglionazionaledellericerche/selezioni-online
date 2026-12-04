@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { AfterViewChecked, Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { ModalService } from '../../../shared/modal/modal.service';
@@ -159,7 +159,7 @@ interface ScoreRow {
                   <option *ngFor="let esito of esiti" [value]="esito">{{ esito }} - {{ 'application_operations.esito.' + esito | translate }}</option>
                 </select>
               </td>
-              <td><textarea rows="1" class="form-control form-control-sm" [(ngModel)]="row.values[NOTE]"
+              <td><textarea rows="1" class="form-control form-control-sm note-input" [(ngModel)]="row.values[NOTE]" (input)="autoGrow($any($event.target))"
                             [attr.aria-label]="'call_scores.notes' | translate"></textarea></td>
               <td>
                 <div class="d-flex gap-1">
@@ -200,6 +200,8 @@ interface ScoreRow {
     .pos-input { width: 5rem; }
     .prot-num { width: 6rem; }
     .note-col { min-width: 14rem; }
+    /* note: l'altezza segue il contenuto (field-sizing dove supportato, altrimenti autoGrow) */
+    .note-input { field-sizing: content; min-height: calc(1.5em + .5rem + 2px); max-height: 12rem; resize: vertical; overflow-y: auto; }
     .esito-col { min-width: 18rem; }
     .esito-select { min-width: 18rem; }
     .scores input[readonly] { background: #f2f2f2; }
@@ -210,7 +212,32 @@ interface ScoreRow {
     .sort-icon.active { opacity: 1; }
   `]
 })
-export class CallScoresComponent extends CallPageBase {
+export class CallScoresComponent extends CallPageBase implements AfterViewChecked {
+  /** Browser senza "field-sizing: content" (Firefox, Safari): altezza delle note calcolata qui. */
+  private static readonly AUTO_SIZE = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content');
+
+  /** Adatta l'altezza della nota al contenuto. */
+  autoGrow(textarea: HTMLTextAreaElement): void {
+    if (CallScoresComponent.AUTO_SIZE || !textarea) {
+      return;
+    }
+    textarea.style.height = 'auto';
+    textarea.style.height = (textarea.scrollHeight + 2) + 'px';
+    textarea.dataset['sized'] = textarea.value;
+  }
+
+  /** Note già compilate al caricamento o dopo un ordinamento/filtro: altezza adattata una volta per valore. */
+  ngAfterViewChecked(): void {
+    if (CallScoresComponent.AUTO_SIZE || typeof document === 'undefined') {
+      return;
+    }
+    document.querySelectorAll<HTMLTextAreaElement>('textarea.note-input').forEach(textarea => {
+      if (textarea.dataset['sized'] !== textarea.value) {
+        this.autoGrow(textarea);
+      }
+    });
+  }
+
   public readonly GRADUATORIA = GRADUATORIA;
   public readonly ESITO = ESITO;
   public readonly NOTE = NOTE;

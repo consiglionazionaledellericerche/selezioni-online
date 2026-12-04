@@ -1,3 +1,4 @@
+import { CallLabelsService } from './call-labels.service';
 import { BRAND } from '../../../brand/brand';
 import { invalidFieldsMessage } from '../../common/helpers/form-errors';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
@@ -46,7 +47,7 @@ import { ExportApplicationsComponent } from './shared/export-applications.compon
               <svg class="icon icon-primary icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-file"></use></svg>
               {{ 'call_manage.view_detail' | translate }}
             </a>
-            <a class="btn btn-outline-primary btn-sm" [routerLink]="['/manage-application']" [queryParams]="{callId: entity.objectId, preview: true}">
+            <a class="btn btn-outline-primary btn-sm" [routerLink]="['/manage-application']" [queryParams]="{callId: entity.objectId, preview: true, 'call-type': entity.objectTypeId, tab: affixCompleted}">
               <svg class="icon icon-primary icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-password-visible"></use></svg>
               {{ 'call_manage.preview' | translate }}
             </a>
@@ -210,6 +211,7 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
                      protected changeDetector: ChangeDetectorRef,
                      protected navigationService: NavigationService,
                      protected translateService: TranslateService,
+                     private callLabelsService: CallLabelsService,
                      protected manageCallService: ManageCallService) {
     super(service, router, route);
     this.subscription = this.apiMessageService.loadingEvent$.subscribe((loadingState: LoadingState) => {
@@ -230,17 +232,17 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
       this.objectId = queryParams['cmis:objectId'];
       this.copyFrom = queryParams['copyFrom'];
       this.affix = Array(this.affixCall.length).fill(0).map((x,i)=>i);
+      // ritorno dall'anteprima della domanda: si riapre la sezione da cui si era partiti
+      const tab = Number(queryParams['tab']);
+      if (Number.isInteger(tab) && tab >= 0 && tab < this.affix.length) {
+        this.affixCompleted = tab;
+      }
       if (queryParams['cmis:objectId']) {
         this.callService.getById(queryParams['cmis:objectId']).subscribe((call) => {
           this.entity = call;
           this.user = this.authService.getUser();
-          this.translateService.reloadLang('it').subscribe((res) => {
-            this.callService.loadLabels(call.objectId).subscribe((labels) => {
-              if (labels) {
-                this.translateService.setTranslation('it', Helpers.convertProperties(labels), true);
-              }
-            });  
-          });
+          // etichette remote della pagina, poi quelle locali, poi quelle personalizzate del bando
+          this.callLabelsService.apply('manage-call', call.objectId);
           this.buildCreateForm();
         });
       } else if (this.copyFrom) {

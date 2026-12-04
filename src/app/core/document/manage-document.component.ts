@@ -68,6 +68,8 @@ export class ManageDocumentComponent extends CommonEditComponent<Document>  impl
    * (la domanda non esiste); al salvataggio si restituisce il documento compilato con il file scelto.
    */
   @Input() preview = false;
+  /** Proprietà aggiunte al documento creato (es. jconon_attachment:user per gli allegati di una domanda). */
+  @Input() properties: { [key: string]: any };
   public event: EventEmitter<Document> = new EventEmitter();
   public submitted = false;
   /** Il tipo ammette un solo documento per domanda (D:jconon_attachment:document_mono). */
@@ -90,6 +92,7 @@ export class ManageDocumentComponent extends CommonEditComponent<Document>  impl
       'cmis:baseTypeId': new FormControl('cmis:document'),
       'aspect': new FormControl([...this.aspect, ...ObjectType.getAspect(this.typeId)]),
     });
+    Object.keys(this.properties || {}).forEach(key => this.form.addControl(key, new FormControl(this.properties[key])));
     if (this.upload) {
       this.form.addControl('file', new FormControl("", this.entity ? undefined : Validators.required));
     } else {

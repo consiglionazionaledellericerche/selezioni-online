@@ -1,7 +1,7 @@
 
 import {of as observableOf, throwError as observableThrowError, Subject, Observable, pipe} from 'rxjs';
 
-import {catchError, map, switchMap} from 'rxjs/operators';
+import { catchError, map, switchMap, shareReplay } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { Token } from './model/token.model';
 import { User } from './model/user.model';
@@ -177,6 +177,35 @@ export class AuthService {
           }));
     }));
   }
+  /** Verifica del ticket in corso: le richieste fallite insieme ne fanno una sola. */
+  private sessionCheck: Observable<boolean>;
+
+  /**
+   * Il ticket è ancora valido sul server? Serve quando una richiesta risponde "Unauthorized": può essere la sessione
+   * scaduta (ticket non più valido) oppure un oggetto per cui l'utente non ha i permessi (ticket valido).
+   */
+  public checkSession(): Observable<boolean> {
+    if (!this.getToken()) {
+      return observableOf(false);
+    }
+    if (!this.sessionCheck) {
+      this.sessionCheck = this.refreshToken().pipe(
+        map(token => !!token),
+        catchError(() => observableOf(true)),
+        shareReplay(1)
+      );
+      setTimeout(() => this.sessionCheck = null, 5000);
+    }
+    return this.sessionCheck;
+  }
+
+  /** Sessione scaduta: niente più token né utente nell'intestazione (senza chiamare il logout sul server). */
+  public expireSession(): void {
+    this.setToken(null);
+    this.menuService.destroyNavbar();
+    this.userActivated.next(null);
+  }
+
   /**
    * Logout.
    */

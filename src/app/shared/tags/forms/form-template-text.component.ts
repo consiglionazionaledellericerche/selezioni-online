@@ -109,7 +109,8 @@ export class FormTemplateTextComponent extends FormCommonTag implements ControlV
   onTouched = () => {};
 
   writeValue(value: any): void {
-    this.input.nativeElement.value = value;
+    // valore assente (es. numero della Gazzetta non ancora inserito): campo vuoto, non "undefined"
+    this.input.nativeElement.value = value === undefined || value === null ? '' : value;
     if (this.controlDir.control) {
       this.controlDir.control.markAsDirty();
       this.controlDir.control.updateValueAndValidity();

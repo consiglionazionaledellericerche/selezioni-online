@@ -174,6 +174,7 @@
     }
   },
   "communications": {
+    "refresh": "Refresh",
     "new": {
       "convocazioni": "New convocation",
       "esclusioni": "New exclusion",
@@ -338,7 +339,14 @@
     "info": "Exports use the filters set in the applications list. When processing ends you will receive an email with the download link."
   },
   "layout": {
+    "drag_to_sort": "Drag to change the order (or Alt + arrows)",
     "mega": {
+      "date_from": "from",
+      "date_to": "to",
+      "commission_enabled": "Enabled as commissioner",
+      "commission_member": "Commission member",
+      "commission_enabled_badge": "Enabled",
+      "commission_enabled_info": "You are enabled as commissioner: you can view and evaluate the applications",
       "new_call": "New call",
       "no_calls": "You have not created any calls yet: choose the type of the new call on the right.",
       "manager": "Manager",
@@ -452,6 +460,7 @@
     "call_deadline_expired": "Closed on"
   },
   "call_manage": {
+    "publication": {"gu": "Published in the Official Journal", "numero_gu": "Official Journal number", "data_gu": "Official Journal date", "inpa": "Published on the inPA portal", "data_inpa": "inPA publication date"},
     "restore": "Restore",
     "restore_hint": "Discard unsaved changes and go back to the last saved values",
     "restored": "Last saved values restored.",
@@ -459,6 +468,11 @@
     "view_detail": "Detail",
     "actions": "Actions",
     "block": {
+      "application_sections": "Application sections",
+      "products": "Products",
+      "anonymous": "Anonymous forms",
+      "winner": "Winner",
+      "publication": "Publication",
       "application_structure": "Application structure",
       "options": "Options",
       "reminder_payment": "Reminder, payment and submission block",
@@ -1459,8 +1473,10 @@
     "disattivata": "Disabled"
   },
   "application": {
+    "integration": {"type": "Document type", "upload": "Add attachment"},
     "error_title": "Unable to open the application",
     "preview": {
+      "back": "Back to the call settings",
       "title": "Application preview",
       "info": "this is how candidates will see it; entered data is not saved.",
       "not_saved": "not saved",
@@ -1539,6 +1555,8 @@
     }
   },
   "call": {
+    "inpa": "inPA portal",
+    "inpa_published": "Published on the inPA portal on {{value}}",
     "attivi": "Active",
     "scaduti": "Expired",
     "tutti": "All",
@@ -2198,6 +2216,8 @@
     "soppresso": "abolished in {{anno}}"
   },
   "segnaposto": {
+    "search": "Search placeholders",
+    "not_found": "No placeholder found",
     "choose": "Insert a placeholder…",
     "insert": "Insert",
     "info": "The placeholder is replaced with the application or call data."

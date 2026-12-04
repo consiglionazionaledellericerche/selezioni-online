@@ -251,7 +251,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (!this.user) {
       return;
     }
-    this.megaRequests.add(this.manageCallService.managerCalls().subscribe(calls => this.managerCalls = calls || []));
+    this.megaRequests.add(this.manageCallService.managerCalls(50).subscribe(calls => this.managerCalls = calls || []));
     this.megaRequests.add(this.manageCallService.commissionCalls().subscribe(calls => this.commissionCalls = calls || []));
     this.megaRequests.add(forkJoin([this.cacheService.cache(), this.manageCallService.enableTypes()])
       .subscribe(([cache, enabled]: [any, string[]]) => {
@@ -267,7 +267,21 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   /** Bandi della commissione, senza la voce per la parità di genere (mostrata a parte). */
   get commissionOnlyCalls(): any[] {
-    return this.commissionCalls.filter(call => call.id !== 'commission-gender');
+    if (this.commissionSortedFor !== this.commissionCalls) {
+      this.commissionSortedFor = this.commissionCalls;
+      // prima i bandi in cui si è abilitati come commissario, mantenendo l'ordine del backend (dal più recente)
+      const calls = this.commissionCalls.filter(call => call.id !== 'commission-gender');
+      this.commissionSorted = [...calls.filter(call => call.abilitato), ...calls.filter(call => !call.abilitato)];
+    }
+    return this.commissionSorted;
+  }
+  private commissionSortedFor: any[];
+  private commissionSorted: any[] = [];
+
+  /** Intestazioni "abilitato"/"componente" solo se ci sono bandi di entrambi i tipi. */
+  get hasCommissionSections(): boolean {
+    const calls = this.commissionOnlyCalls;
+    return calls.some(call => call.abilitato) && calls.some(call => !call.abilitato);
   }
 
   get hasCommissionGender(): boolean {
@@ -283,6 +297,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
   toggleMega(name: string, event: Event): void {
     event.stopPropagation();
     this.openMega = this.openMega === name ? null : name;
+    if (this.openMega) {
+      setTimeout(() => this.fitPanel());
+    }
+  }
+
+  /** Pannelli dei menu: se uscirebbero dallo schermo a destra si spostano a sinistra quanto basta. */
+  private fitPanel(): void {
+    const panel = document.querySelector<HTMLElement>('.nav-panel-item.show .nav-panel');
+    if (!panel || !window.matchMedia('(min-width: 992px)').matches) {
+      return;
+    }
+    panel.style.transform = '';
+    const rect = panel.getBoundingClientRect();
+    const overflow = rect.right - (document.documentElement.clientWidth - 16);
+    if (overflow > 0) {
+      panel.style.transform = 'translateX(' + (-Math.min(overflow, rect.left - 16)) + 'px)';
+    }
   }
 
   closeMega(): void {
@@ -292,7 +323,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (this.openMega && !(event.target as HTMLElement)?.closest('.megamenu')) {
+    if (this.openMega && !(event.target as HTMLElement)?.closest('.megamenu, .nav-panel-item')) {
       this.openMega = null;
     }
   }

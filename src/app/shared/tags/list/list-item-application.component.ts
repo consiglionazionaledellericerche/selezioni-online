@@ -100,6 +100,9 @@ interface ApplicationAction {
               [typeId]="'P:jconon_attachment:generic_document'"
               [queryName]="'jconon_attachment:generic_document'"
               [parentId]="item.objectId"
+              [uploadTypes]="integrationTypes()"
+              [uploadAspect]="['P:jconon_attachment:generic_document']"
+              [uploadProperties]="{ 'jconon_attachment:user': item.user }"
               [modal_title]="'application.attach_to' | translate">
             </app-show-children-modal>
           </div>
@@ -236,6 +239,35 @@ export class ListItemApplicationComponent {
   private openEvaluation(): void {
     this.modalService.show(ApplicationEvaluationModalComponent, { initialState: { application: this.item }, class: 'modal-lg' });
   }
+
+  /**
+   * Allegati che si possono aggiungere alla domanda inviata (come nel legacy): a bando scaduto per il responsabile del
+   * procedimento, in ogni momento per amministratori e gruppo CONCORSI. Tipi: gli allegati della domanda previsti dal
+   * bando più "Integrazioni alla domanda". Nessun tipo: la finestra resta di sola consultazione.
+   */
+  public integrationTypes(): { key: string, label: string }[] {
+    const call: any = this.item?.call;
+    if (this.integrationFor === this.item) {
+      return this.integrationCache;
+    }
+    this.integrationFor = this.item;
+    const user: any = this.user;
+    if (!call || !user || !this.item.isConfermata()) {
+      return this.integrationCache = [];
+    }
+    const admin = !!(user.capabilities && user.capabilities.isAdmin) || !!user.isAdmin;
+    const concorsi = admin || (typeof user.isConcorsi === 'function' && user.isConcorsi());
+    const rdp = typeof user.isRdP === 'function' && user.isRdP(call.rdp);
+    if (!(concorsi || (rdp && !this.isActive))) {
+      return this.integrationCache = [];
+    }
+    const types: string[] = (call.elenco_association || []).filter((type: string) => !!type);
+    return this.integrationCache = [...types.filter(type => type !== ListItemApplicationComponent.INTEGRATION), ListItemApplicationComponent.INTEGRATION]
+      .map(key => ({ key, label: key }));
+  }
+  private static readonly INTEGRATION = 'D:jconon_attachment:integration';
+  private integrationFor: Application;
+  private integrationCache: { key: string, label: string }[] = [];
 
   /** Documenti del vincitore: finestra di caricamento aperta nel bando e domanda con esito V. */
   public canWinner(): boolean {

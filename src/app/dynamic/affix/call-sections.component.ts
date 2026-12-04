@@ -1,3 +1,4 @@
+import { clearWhenHidden } from '../../common/helpers/clear-hidden';
 import { CallSectionFields } from '../../core/call/call-section-fields';
 import { CallBulkinfoService } from '../../core/call/call-bulkinfo.service';
 import { BRAND } from '../../../brand/brand';
@@ -33,62 +34,101 @@ import { toBoolean } from './call-settings.component';
   selector: 'affix_tabCallAspirantDetail',
   template: `
     <form [formGroup]="form" *ngIf="isLoaded() && options">
-      <div class="row gx-2 pb-2">
-        <ng-container *ngFor="let field of fields"><div class="form-group col-md-12" *ngIf="section.shows('jconon_call:' + field.name)">
-          <app-control-select-model
-            [inline]="true"
-            [multiple]="true"
-            [labelactive]="'true'"
-            [label]="'label.jconon_call.' + field.name | translate"
-            [strings]="options[field.list]"
-            [formControlName]="'jconon_call:' + field.name">
-          </app-control-select-model>
-        </div></ng-container>
-      </div>
-      <div class="row gx-2">
-        <div class="form-group col-md-4" *ngIf="section.shows('jconon_call:numero_max_prodotti')">
-          <app-control-text
-            type="number"
-            [inline]="true"
-            [showValidation]="true"
-            [label]="'label.jconon_call.numero_max_prodotti'| translate"
-            formControlName="jconon_call:numero_max_prodotti">
-          </app-control-text>
+      <fieldset class="form-block">
+        <legend class="form-block-title">{{ 'call_manage.block.application_sections' | translate }}</legend>
+        <div class="row gx-2">
+          <ng-container *ngFor="let field of fields"><div class="form-group col-md-12" *ngIf="!OWN_BLOCK.includes(field.name) && section.shows('jconon_call:' + field.name)">
+            <app-control-select-model
+              [inline]="true"
+              [multiple]="true"
+              [labelactive]="'true'"
+              [label]="'label.jconon_call.' + field.name | translate"
+              [strings]="options[field.list]"
+              [formControlName]="'jconon_call:' + field.name">
+            </app-control-select-model>
+          </div></ng-container>
         </div>
-        <div class="col-md-8 align-self-center" *ngIf="section.shows('jconon_call:scheda_anonima_sintetica')">
+      </fieldset>
+
+      <!-- prodotti: tipologie ammesse e numero massimo -->
+      <fieldset class="form-block" *ngIf="section.shows('jconon_call:' + PRODUCTS) || section.shows('jconon_call:numero_max_prodotti')">
+        <legend class="form-block-title">{{ 'call_manage.block.products' | translate }}</legend>
+        <div class="row gx-2">
+          <div class="form-group col-md-12" *ngIf="section.shows('jconon_call:' + PRODUCTS)">
+            <app-control-select-model
+              [inline]="true"
+              [multiple]="true"
+              [labelactive]="'true'"
+              [label]="'label.jconon_call.' + PRODUCTS | translate"
+              [strings]="options['jsonlistApplicationProdotti']"
+              [formControlName]="'jconon_call:' + PRODUCTS">
+            </app-control-select-model>
+          </div>
+          <div class="form-group col-md-4" *ngIf="section.shows('jconon_call:numero_max_prodotti')">
+            <app-control-text
+              type="number"
+              [inline]="true"
+              [labelactive]="true"
+              [showValidation]="true"
+              [label]="'label.jconon_call.numero_max_prodotti'| translate"
+              formControlName="jconon_call:numero_max_prodotti">
+            </app-control-text>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- schede anonime: elenco solo con la scheda anonima sintetica attiva (spegnendola viene svuotato) -->
+      <fieldset class="form-block" *ngIf="section.shows('jconon_call:scheda_anonima_sintetica')">
+        <legend class="form-block-title">{{ 'call_manage.block.anonymous' | translate }}</legend>
+        <div class="config-panel">
           <app-control-toggle
             [inline]="true"
             [label]="'label.jconon_call.scheda_anonima_sintetica'| translate"
             formControlName="jconon_call:scheda_anonima_sintetica">
           </app-control-toggle>
+          <div class="config-panel-body row gx-2" *ngIf="form.controls['jconon_call:scheda_anonima_sintetica']?.value && section.shows('jconon_call:' + ANONYMOUS)">
+            <div class="form-group col-md-12">
+              <app-control-select-model
+                [inline]="true"
+                [multiple]="true"
+                [labelactive]="'true'"
+                [label]="'label.jconon_call.' + ANONYMOUS | translate"
+                [strings]="options['jsonlistApplicationSchedeAnonime']"
+                [formControlName]="'jconon_call:' + ANONYMOUS">
+              </app-control-select-model>
+            </div>
+          </div>
         </div>
-      </div>
+      </fieldset>
+
       <!-- campi in più definiti dall'installazione (es. discipline ed età massima dei bandi Lincei), vedi src/brand -->
       <app-aspect-generic *ngIf="extraForm" [data]="data" [form]="form" [aspectType]="data.objectTypeId"
         [formName]="extraForm" [handledProperties]="handledProperties()" aspectMode="call"></app-aspect-generic>
+
       <!-- allegati richiesti al vincitore (aspect P:jconon_call_aspect_winner:aspect, come nel legacy) -->
-      <div class="row gx-2 pt-3 border-top">
-        <div class="col-md-6 align-self-center">
+      <fieldset class="form-block">
+        <legend class="form-block-title">{{ 'call_manage.block.winner' | translate }}</legend>
+        <div class="config-panel">
           <app-control-toggle [inline]="true" [label]="'label.jconon_call_aspect_winner' | translate"
                               [formControlName]="winnerControl"></app-control-toggle>
+          <div class="config-panel-body row gx-2" *ngIf="form.value[winnerControl]">
+            <div class="col-12">
+              <span class="small fw-semibold d-block mb-1">{{ 'label.jconon_call_aspect_winner_active' | translate }}</span>
+              <app-segmented [options]="winnerWindow" formControlName="jconon_call_aspect_winner:active"></app-segmented>
+            </div>
+            <div class="form-group col-md-12 pt-3">
+              <app-control-select-model
+                [inline]="true"
+                [multiple]="true"
+                [labelactive]="'true'"
+                [label]="'label.jconon_call_aspect_winner_elenco_file' | translate"
+                [strings]="options['jsonlistApplicationAttachments']"
+                formControlName="jconon_call_aspect_winner:elenco_file">
+              </app-control-select-model>
+            </div>
+          </div>
         </div>
-        <ng-container *ngIf="form.value[winnerControl]">
-          <div class="col-md-6 align-self-center">
-            <span class="small fw-semibold d-block mb-1">{{ 'label.jconon_call_aspect_winner_active' | translate }}</span>
-            <app-segmented [options]="winnerWindow" formControlName="jconon_call_aspect_winner:active"></app-segmented>
-          </div>
-          <div class="form-group col-md-12 pt-3">
-            <app-control-select-model
-              [inline]="true"
-              [multiple]="true"
-              [labelactive]="'true'"
-              [label]="'label.jconon_call_aspect_winner_elenco_file' | translate"
-              [strings]="options['jsonlistApplicationAttachments']"
-              formControlName="jconon_call_aspect_winner:elenco_file">
-            </app-control-select-model>
-          </div>
-        </ng-container>
-      </div>
+      </fieldset>
     </form>
   `
 })
@@ -106,6 +146,10 @@ export class JcononAffixCallAspirantDetailComponent extends DynamicComponent<Cal
     { name: 'elenco_prodotti', list: 'jsonlistApplicationProdotti' },
     { name: 'elenco_schede_anonime', list: 'jsonlistApplicationSchedeAnonime' }
   ];
+  public readonly ANONYMOUS = 'elenco_schede_anonime';
+  public readonly PRODUCTS = 'elenco_prodotti';
+  /** Elenchi mostrati nei rispettivi blocchi (prodotti, schede anonime) e non tra le sezioni della domanda. */
+  public readonly OWN_BLOCK = [this.ANONYMOUS, this.PRODUCTS];
   public options: {[list: string]: string[]};
   /** Campi mostrati: tutti, oppure quelli del bulkinfo affix_sezione_3 dell'installazione. */
   public readonly section = new CallSectionFields();
@@ -149,11 +193,16 @@ export class JcononAffixCallAspirantDetailComponent extends DynamicComponent<Cal
     const elenco = data.winner_elenco_file;
     this.form.addControl('jconon_call_aspect_winner:elenco_file',
       new FormControl(Array.isArray(elenco) ? elenco : (elenco ? [elenco] : [])));
+    // vincitori spento: periodo e allegati richiesti scompaiono e vengono ripuliti
+    this.subscriptions.add(clearWhenHidden(this.form, this.winnerControl,
+      ['jconon_call_aspect_winner:active', 'jconon_call_aspect_winner:elenco_file'], value => !!value));
     this.fields.forEach(field =>
       this.form.addControl('jconon_call:' + field.name, new FormControl(data[field.name] || [])));
     this.form.addControl('jconon_call:numero_max_prodotti',
       new FormControl(data.numero_max_prodotti, [Helpers.patternValidator(/^[0-9]*$/, { onlyNumber: true })]));
     this.form.addControl('jconon_call:scheda_anonima_sintetica', new FormControl(toBoolean(data.scheda_anonima_sintetica)));
+    this.subscriptions.add(clearWhenHidden(this.form, 'jconon_call:scheda_anonima_sintetica',
+      ['jconon_call:' + this.ANONYMOUS], value => !!value));
     this.manageCallService.callManagementCache().subscribe((cache: CallManagementCache) => {
       const options = {};
       this.fields.forEach(field => options[field.list] = (cache[field.list] || []).map(item => item.key));

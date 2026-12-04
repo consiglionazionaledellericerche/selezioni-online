@@ -99,7 +99,7 @@ export class FormTemplateTextAreaComponent extends FormCommonTag implements Cont
   onTouched = () => {};
 
   writeValue(value: any): void {
-    this.input.nativeElement.value = value;
+    this.input.nativeElement.value = value === undefined || value === null ? '' : value;
     if (this.controlDir.control) {
       this.controlDir.control.markAsDirty();
       this.controlDir.control.updateValueAndValidity();
