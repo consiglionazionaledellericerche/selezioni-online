@@ -2778,5 +2778,17 @@
     "count_one": "1 atto concorsuale",
     "none": "Nessun atto concorsuale trovato.",
     "error": "Impossibile caricare gli atti concorsuali."
+  },
+  "call_protocol": {
+    "title": "Protocollazione delle domande",
+    "info": "Solo amministratori. Assegna il protocollo alle domande inviate non ancora protocollate: numero progressivo del registro delle domande, data pari alla scadenza del bando, protocollo stampato sulla domanda.",
+    "confirmed": "domande inviate",
+    "protocolled": "protocollate",
+    "to_protocol": "da protocollare",
+    "not_expired": "Il bando non è ancora scaduto: le domande si protocollano dopo la scadenza.",
+    "run": "Protocolla le domande",
+    "confirm": "Protocollare {{value}} domande?",
+    "confirm_yes": "Sì, protocolla",
+    "done": "Protocollazione completata: {{value}} domande protocollate."
   }
 }

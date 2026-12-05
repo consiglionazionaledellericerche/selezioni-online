@@ -50,6 +50,17 @@ const UI_ONLY_CONTROLS = ['english_call_toggle'];
 /**
  * Client delle API di gestione del bando (/openapi/v1/call/...) di cool-jconon.
  */
+/** Stato della protocollazione delle domande di un bando. */
+export interface ProtocolStatus {
+  confirmed: number;
+  protocolled: number;
+  toProtocol: number;
+  deadline: string;
+  expired: boolean;
+  /** Solo dopo la protocollazione: domande protocollate con questa richiesta. */
+  protocolledNow?: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ManageCallService {
 
@@ -215,6 +226,16 @@ export class ManageCallService {
     if (!body['cmis:objectId'] && entity && entity.objectId) {
       body['cmis:objectId'] = entity.objectId;
     }
+    // il codice va sempre inviato: il backend ne ricava il nome della cartella ("BANDO <codice>"); salvando una sezione
+    // senza il campo (o con il campo disattivato) arrivava null e il nome "BANDO null" era già usato
+    if (!body['jconon_call:codice'] && entity && entity.codice) {
+      body['jconon_call:codice'] = entity.codice;
+    }
+    // anche la sede entra nel nome ("BANDO <codice> - <sede>"): se la sezione non la invia si manda quella salvata,
+    // altrimenti la cartella verrebbe rinominata senza sede
+    if (!('jconon_call:sede' in body) && entity && entity.sede) {
+      body['jconon_call:sede'] = entity.sede;
+    }
     return this.configService.getApiBase().pipe(
       switchMap(apiBase => this.httpClient.put<any>(apiBase + ManageCallService.URL + '/update', body)),
       map(result => {
@@ -254,6 +275,18 @@ export class ManageCallService {
       return String(value);
     }
     return value;
+  }
+
+  /* Protocollazione delle domande (solo amministratori) */
+
+  /** Domande inviate del bando, quante già protocollate e se il bando è scaduto. */
+  protocolStatus(callId: string): Observable<ProtocolStatus> {
+    return this.get<ProtocolStatus>(this.callPath(callId) + '/protocol');
+  }
+
+  /** Protocolla le domande inviate non ancora protocollate (bando scaduto). */
+  protocol(callId: string): Observable<ProtocolStatus> {
+    return this.post<ProtocolStatus>(this.callPath(callId) + '/protocol', {});
   }
 
   /* Pubblicazione, eliminazione, bandi figli */

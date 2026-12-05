@@ -5,7 +5,8 @@ import { of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { Call } from './call.model';
 import { CallService } from './call.service';
-import { ManageCallService } from './manage-call.service';
+import { ManageCallService, ProtocolStatus } from './manage-call.service';
+import { AuthService } from '../../auth/auth.service';
 
 /**
  * Dettaglio pubblico di un bando (ex pagina call-detail di cool-jconon), raggiungibile senza autenticazione
@@ -122,6 +123,47 @@ import { Helpers } from '../../common/helpers/helpers';
           </section>
 
           <app-call-attachments [callId]="call.objectId"></app-call-attachments>
+
+          <!-- protocollazione delle domande inviate: solo amministratori -->
+          <section *ngIf="isAdmin() && protocol" class="card shadow-sm rounded mb-4 detail-card protocol-card">
+            <div class="card-body">
+              <h2 class="h5 text-primary d-flex align-items-center gap-2">
+                <svg class="icon icon-primary" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-file-signed"></use></svg>
+                {{ 'call_protocol.title' | translate }}
+              </h2>
+              <p class="small text-secondary mb-3">{{ 'call_protocol.info' | translate }}</p>
+              <div class="d-flex flex-wrap gap-3 mb-3">
+                <div class="protocol-stat"><span class="protocol-num">{{ protocol.confirmed }}</span>{{ 'call_protocol.confirmed' | translate }}</div>
+                <div class="protocol-stat is-done"><span class="protocol-num">{{ protocol.protocolled }}</span>{{ 'call_protocol.protocolled' | translate }}</div>
+                <div class="protocol-stat" [class.is-todo]="protocol.toProtocol > 0"><span class="protocol-num">{{ protocol.toProtocol }}</span>{{ 'call_protocol.to_protocol' | translate }}</div>
+              </div>
+              <div *ngIf="protocolResult !== null" class="alert alert-success py-2 small" role="status">
+                {{ 'call_protocol.done' | translate:{ value: protocolResult } }}
+              </div>
+              <p *ngIf="!protocol.expired" class="small text-danger mb-2">{{ 'call_protocol.not_expired' | translate }}</p>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <ng-container *ngIf="!protocolConfirm">
+                  <button type="button" class="btn btn-primary btn-sm" [disabled]="protocolRunning || !protocol.expired || !protocol.toProtocol"
+                          (click)="protocolConfirm = true">
+                    {{ 'call_protocol.run' | translate }}
+                  </button>
+                </ng-container>
+                <ng-container *ngIf="protocolConfirm">
+                  <span class="small fw-semibold">{{ 'call_protocol.confirm' | translate:{ value: protocol.toProtocol } }}</span>
+                  <button type="button" class="btn btn-primary btn-sm" [disabled]="protocolRunning" (click)="runProtocol()">
+                    <span *ngIf="protocolRunning" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    {{ 'call_protocol.confirm_yes' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="protocolRunning" (click)="protocolConfirm = false">
+                    {{ 'cancel' | translate }}
+                  </button>
+                </ng-container>
+                <button type="button" class="btn btn-link btn-sm ms-auto" [disabled]="protocolRunning" (click)="loadProtocol()">
+                  {{ 'communications.refresh' | translate }}
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
 
         <!-- scadenza e azioni -->
@@ -177,6 +219,13 @@ import { Helpers } from '../../common/helpers/helpers';
     .call-type { background: var(--app-primary-light); color: var(--app-primary); font-weight: 600; }
     .detail-card::after, .side-card::after { display: none; }
     .detail-html { line-height: 1.6; }
+    .protocol-card { border-left: 4px solid var(--app-primary); }
+    .protocol-stat { flex: 1 1 8rem; padding: .6rem .9rem; border-radius: 6px; background: #f3f6f9; border: 1px solid #e3e8ee;
+      font-size: .8rem; color: #5d7083; }
+    .protocol-num { display: block; font-size: 1.5rem; font-weight: 700; color: #17324d; line-height: 1.2; }
+    .protocol-stat.is-done .protocol-num { color: #008055; }
+    .protocol-stat.is-todo { background: #fff8e6; border-color: #f2d48a; }
+    .protocol-stat.is-todo .protocol-num { color: #995c00; }
     .detail-html ::ng-deep ol, .detail-html ::ng-deep ul { padding-left: 1.5rem; }
     .detail-list dt { font-weight: 600; color: #5d7083; }
     .date-row { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-bottom: .75rem; }
@@ -200,14 +249,47 @@ export class CallDetailPageComponent implements OnInit {
   public children: Call[];
   public code: string;
   public loaded = false;
+  /** Protocollazione delle domande (amministratori). */
+  public protocol: ProtocolStatus;
+  public protocolConfirm = false;
+  public protocolRunning = false;
+  public protocolResult: number = null;
 
   constructor(
     private route: ActivatedRoute,
     public router: Router,
     private callService: CallService,
     private manageCallService: ManageCallService,
-    public translateService: TranslateService
+    public translateService: TranslateService,
+    private authService: AuthService
   ) {}
+
+  public isAdmin(): boolean {
+    const user: any = this.authService.getUser();
+    return !!(user && user.capabilities && user.capabilities.isAdmin);
+  }
+
+  public loadProtocol(): void {
+    this.protocolResult = null;
+    if (!this.call || !this.isAdmin()) {
+      this.protocol = undefined;
+      return;
+    }
+    this.manageCallService.protocolStatus(this.call.objectId).subscribe(status => this.protocol = status, () => this.protocol = undefined);
+  }
+
+  public runProtocol(): void {
+    this.protocolRunning = true;
+    this.manageCallService.protocol(this.call.objectId).subscribe(status => {
+      this.protocol = status;
+      this.protocolResult = status.protocolledNow ?? 0;
+      this.protocolRunning = false;
+      this.protocolConfirm = false;
+    }, () => {
+      this.protocolRunning = false;
+      this.protocolConfirm = false;
+    });
+  }
 
   ngOnInit(): void {
     this.route.queryParams.pipe(
@@ -228,6 +310,9 @@ export class CallDetailPageComponent implements OnInit {
       this.call = call;
       this.loaded = true;
       this.children = undefined;
+      this.protocol = undefined;
+      this.protocolConfirm = false;
+      this.loadProtocol();
       if (call && ManageCallService.isMacroCall(call)) {
         this.manageCallService.children(call.objectId).subscribe(children => this.children = (children || [])
           .sort((a, b) => String(a.codice).localeCompare(String(b.codice))), () => this.children = []);

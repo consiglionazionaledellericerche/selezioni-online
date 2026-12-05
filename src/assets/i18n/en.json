@@ -2339,5 +2339,17 @@
     "count_one": "1 competition record",
     "none": "No competition records found.",
     "error": "Unable to load the competition records."
+  },
+  "call_protocol": {
+    "title": "Application registration",
+    "info": "Administrators only. Assigns the protocol number to submitted applications not yet registered: progressive number of the applications register, date equal to the call deadline, protocol printed on the application.",
+    "confirmed": "submitted applications",
+    "protocolled": "registered",
+    "to_protocol": "to register",
+    "not_expired": "The call has not expired yet: applications are registered after the deadline.",
+    "run": "Register applications",
+    "confirm": "Register {{value}} applications?",
+    "confirm_yes": "Yes, register",
+    "done": "Registration completed: {{value}} applications registered."
   }
 }
