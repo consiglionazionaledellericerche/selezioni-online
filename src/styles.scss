@@ -1150,6 +1150,21 @@ select.form-select, .select-wrapper select {
 }
 select.form-select:focus, .select-wrapper select:focus { border-bottom-color: var(--app-primary); }
 
+// Icona degli avvisi: Bootstrap Italia la mette a 12px dall'alto, pensando al padding standard; con padding ridotto
+// (es. py-2) o testo piccolo finiva più in basso del testo. Qui è centrata in verticale e un po' più piccola, così
+// resta allineata alla riga di testo qualunque sia il padding. Gli avvisi lunghi (titolo, più paragrafi, elenchi)
+// la tengono in alto, allineata al titolo.
+.alert.alert-danger, .alert.alert-warning, .alert.alert-success, .alert.alert-info, .alert.alert-primary {
+  background-position: 1rem center;
+  background-size: 26px 26px;
+  padding-left: 3.5rem;
+}
+.alert.alert-danger, .alert.alert-warning, .alert.alert-success, .alert.alert-info, .alert.alert-primary {
+  &:has(> .alert-heading, > h1, > h2, > h3, > h4, > h5, > p + p, > ul, > ol) {
+    background-position: 1rem 1rem;
+  }
+}
+
 // Avviso compatto (una o due righe, padding ridotto): l'icona di Bootstrap Italia è posizionata a 12px dall'alto
 // e larga 32px pensando al padding standard; qui va centrata in verticale e rimpicciolita, allineata al testo
 .alert.alert-compact {

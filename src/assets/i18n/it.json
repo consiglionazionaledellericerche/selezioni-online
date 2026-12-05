@@ -2790,5 +2790,15 @@
     "confirm": "Protocollare {{value}} domande?",
     "confirm_yes": "Sì, protocolla",
     "done": "Protocollazione completata: {{value}} domande protocollate."
+  },
+  "call_reminder": {
+    "title": "Promemoria per le domande in bozza",
+    "info": "Amministratori e gruppo CONCORSI. Invia subito ai candidati con la domanda ancora in bozza l'email di promemoria (e la notifica push) che il sistema manda in automatico prima della scadenza.",
+    "drafts": "domande in bozza",
+    "expired": "Il bando è scaduto: il promemoria si invia solo per i bandi aperti.",
+    "run": "Invia il promemoria",
+    "confirm": "Inviare il promemoria ai candidati di {{value}} domande in bozza?",
+    "confirm_yes": "Sì, invia",
+    "done": "Promemoria inviato: {{value}} email spedite."
   }
 }

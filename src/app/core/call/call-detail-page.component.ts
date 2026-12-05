@@ -124,6 +124,43 @@ import { Helpers } from '../../common/helpers/helpers';
 
           <app-call-attachments [callId]="call.objectId"></app-call-attachments>
 
+          <!-- promemoria immediato alle domande ancora in bozza: amministratori e gruppo CONCORSI, bando aperto -->
+          <section *ngIf="isConcorsi() && reminder" class="card shadow-sm rounded mb-4 detail-card admin-card">
+            <div class="card-body">
+              <h2 class="h5 text-primary d-flex align-items-center gap-2">
+                <svg class="icon icon-primary" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-mail"></use></svg>
+                {{ 'call_reminder.title' | translate }}
+              </h2>
+              <p class="small text-secondary mb-3">{{ 'call_reminder.info' | translate }}</p>
+              <div class="d-flex flex-wrap gap-3 mb-3">
+                <div class="protocol-stat" [class.is-todo]="reminder.drafts > 0"><span class="protocol-num">{{ reminder.drafts }}</span>{{ 'call_reminder.drafts' | translate }}</div>
+              </div>
+              <div *ngIf="reminderSent !== null" class="alert alert-success py-2 small" role="status">
+                {{ 'call_reminder.done' | translate:{ value: reminderSent } }}
+              </div>
+              <p *ngIf="reminder.expired" class="small text-danger mb-2">{{ 'call_reminder.expired' | translate }}</p>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <button *ngIf="!reminderConfirm" type="button" class="btn btn-primary btn-sm"
+                        [disabled]="reminderRunning || reminder.expired || !reminder.drafts" (click)="reminderConfirm = true">
+                  {{ 'call_reminder.run' | translate }}
+                </button>
+                <ng-container *ngIf="reminderConfirm">
+                  <span class="small fw-semibold">{{ 'call_reminder.confirm' | translate:{ value: reminder.drafts } }}</span>
+                  <button type="button" class="btn btn-primary btn-sm" [disabled]="reminderRunning" (click)="runReminder()">
+                    <span *ngIf="reminderRunning" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    {{ 'call_reminder.confirm_yes' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="reminderRunning" (click)="reminderConfirm = false">
+                    {{ 'cancel' | translate }}
+                  </button>
+                </ng-container>
+                <button type="button" class="btn btn-link btn-sm ms-auto" [disabled]="reminderRunning" (click)="loadReminder()">
+                  {{ 'communications.refresh' | translate }}
+                </button>
+              </div>
+            </div>
+          </section>
+
           <!-- protocollazione delle domande inviate: solo amministratori -->
           <section *ngIf="isAdmin() && protocol" class="card shadow-sm rounded mb-4 detail-card protocol-card">
             <div class="card-body">
@@ -219,7 +256,7 @@ import { Helpers } from '../../common/helpers/helpers';
     .call-type { background: var(--app-primary-light); color: var(--app-primary); font-weight: 600; }
     .detail-card::after, .side-card::after { display: none; }
     .detail-html { line-height: 1.6; }
-    .protocol-card { border-left: 4px solid var(--app-primary); }
+    .protocol-card, .admin-card { border-left: 4px solid var(--app-primary); }
     .protocol-stat { flex: 1 1 8rem; padding: .6rem .9rem; border-radius: 6px; background: #f3f6f9; border: 1px solid #e3e8ee;
       font-size: .8rem; color: #5d7083; }
     .protocol-num { display: block; font-size: 1.5rem; font-weight: 700; color: #17324d; line-height: 1.2; }
@@ -254,6 +291,11 @@ export class CallDetailPageComponent implements OnInit {
   public protocolConfirm = false;
   public protocolRunning = false;
   public protocolResult: number = null;
+  /** Promemoria delle domande in bozza (amministratori). */
+  public reminder: { drafts: number, deadline: string, expired: boolean };
+  public reminderConfirm = false;
+  public reminderRunning = false;
+  public reminderSent: number = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -276,6 +318,33 @@ export class CallDetailPageComponent implements OnInit {
       return;
     }
     this.manageCallService.protocolStatus(this.call.objectId).subscribe(status => this.protocol = status, () => this.protocol = undefined);
+  }
+
+  /** Amministratori e gruppo CONCORSI (promemoria delle domande in bozza). */
+  public isConcorsi(): boolean {
+    // stesso controllo della gestione del bando: l'utente salvato nel token è un oggetto semplice, senza i metodi di User
+    return ManageCallService.isConcorsi(this.authService.getUser());
+  }
+
+  public loadReminder(): void {
+    this.reminderSent = null;
+    if (!this.call || !this.isConcorsi()) {
+      this.reminder = undefined;
+      return;
+    }
+    this.manageCallService.draftReminderStatus(this.call.objectId).subscribe(status => this.reminder = status, () => this.reminder = undefined);
+  }
+
+  public runReminder(): void {
+    this.reminderRunning = true;
+    this.manageCallService.draftReminder(this.call.objectId).subscribe(result => {
+      this.reminderSent = result?.sent ?? 0;
+      this.reminderRunning = false;
+      this.reminderConfirm = false;
+    }, () => {
+      this.reminderRunning = false;
+      this.reminderConfirm = false;
+    });
   }
 
   public runProtocol(): void {
@@ -313,6 +382,9 @@ export class CallDetailPageComponent implements OnInit {
       this.protocol = undefined;
       this.protocolConfirm = false;
       this.loadProtocol();
+      this.reminder = undefined;
+      this.reminderConfirm = false;
+      this.loadReminder();
       if (call && ManageCallService.isMacroCall(call)) {
         this.manageCallService.children(call.objectId).subscribe(children => this.children = (children || [])
           .sort((a, b) => String(a.codice).localeCompare(String(b.codice))), () => this.children = []);

@@ -2351,5 +2351,15 @@
     "confirm": "Register {{value}} applications?",
     "confirm_yes": "Yes, register",
     "done": "Registration completed: {{value}} applications registered."
+  },
+  "call_reminder": {
+    "title": "Reminder for draft applications",
+    "info": "Administrators and CONCORSI group. Immediately sends to applicants with a draft application the reminder email (and push notification) that the system sends automatically before the deadline.",
+    "drafts": "draft applications",
+    "expired": "The call has expired: the reminder is sent only for open calls.",
+    "run": "Send the reminder",
+    "confirm": "Send the reminder to the applicants of {{value}} draft applications?",
+    "confirm_yes": "Yes, send",
+    "done": "Reminder sent: {{value}} emails."
   }
 }

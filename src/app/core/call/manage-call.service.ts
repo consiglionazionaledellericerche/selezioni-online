@@ -289,6 +289,16 @@ export class ManageCallService {
     return this.post<ProtocolStatus>(this.callPath(callId) + '/protocol', {});
   }
 
+  /** Domande ancora in bozza del bando (amministratori). */
+  draftReminderStatus(callId: string): Observable<{ drafts: number, deadline: string, expired: boolean }> {
+    return this.get(this.callPath(callId) + '/draft-reminder');
+  }
+
+  /** Promemoria immediato ai candidati con domanda in bozza: restituisce quante email sono partite. */
+  draftReminder(callId: string): Observable<{ sent: number }> {
+    return this.post(this.callPath(callId) + '/draft-reminder', {});
+  }
+
   /* Pubblicazione, eliminazione, bandi figli */
 
   publish(callId: string, publish: boolean): Observable<{published: boolean}> {

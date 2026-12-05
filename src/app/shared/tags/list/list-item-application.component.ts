@@ -260,9 +260,9 @@ export class ListItemApplicationComponent {
     if (!call || !user || !this.item.isConfermata()) {
       return this.integrationCache = [];
     }
-    const admin = !!(user.capabilities && user.capabilities.isAdmin) || !!user.isAdmin;
-    const concorsi = admin || (typeof user.isConcorsi === 'function' && user.isConcorsi());
-    const rdp = typeof user.isRdP === 'function' && user.isRdP(call.rdp);
+    // controlli sui gruppi senza i metodi di User: l'utente può essere un oggetto semplice (es. letto dal token salvato)
+    const concorsi = ManageCallService.isConcorsi(user);
+    const rdp = ManageCallService.isMemberOf(user, call.rdp) || ManageCallService.isMemberOf(user, 'CONCORSI_RDP');
     if (!(concorsi || (rdp && !this.isActive))) {
       return this.integrationCache = [];
     }
