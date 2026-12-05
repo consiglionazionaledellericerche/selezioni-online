@@ -1415,3 +1415,21 @@ select.form-select:focus, .select-wrapper select:focus { border-bottom-color: va
   box-shadow: 0 6px 16px rgba(23, 50, 77, .2);
 }
 .preview-bar .btn-light { color: var(--app-primary-dark, #004c99); }
+
+/* "Riapri domanda": azione che annulla l'invio, segnalata come avvertimento ma sobria (contorno arancio, fondo chiaro) */
+.btn.btn-reopen {
+  color: #8a4b00;
+  background: #fff8ec;
+  border: 0;
+  // contorno come i pulsanti outline di Bootstrap Italia (ombra interna), così ha la stessa altezza degli altri
+  box-shadow: inset 0 0 0 2px #d97a00;
+}
+.btn.btn-reopen .icon { fill: #d97a00; }
+.btn.btn-reopen:hover,
+.btn.btn-reopen:focus-visible {
+  color: #6b3a00;
+  background: #ffefd6;
+  box-shadow: inset 0 0 0 2px #b86600;
+}
+.btn.btn-reopen:hover .icon { fill: #b86600; }
+.btn.btn-reopen:disabled { opacity: .6; }

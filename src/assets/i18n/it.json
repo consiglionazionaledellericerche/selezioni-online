@@ -220,6 +220,7 @@
     "error": {
       "caller": "Il testo contiene caratteri o istruzioni non consentiti",
       "caller.user": "Non sei abilitato a modificare domande presentate da altri utenti.",
+      "domanda.no.confermata": "La domanda non risulta inviata: non può essere riaperta.",
       "domanda.inviata.accesso": "La domanda per il bando selezionato risulta inviata. Per visualizzarla accedere alla sezione <a href=\"my-applications\">Le mie domande</a>",
       "contentalredyexist": "Il file <b>{{filename}}</b> è già presente!",
       "maxuploadfilesize": "Il file <b>{{readableFileSize}}</b> supera la dimensione massima consentita <b>{{maxFileSize}}</b>",

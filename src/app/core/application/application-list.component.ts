@@ -61,7 +61,7 @@ import { CopyApplicationComponent } from './copy-application.component';
                          (onChangePage)="onChangePage($event)" (loadMore)="onScroll()" [page_offset]="service.getPageOffset()">
           <div class="row" infiniteScroll [infiniteScrollThrottle]="300" [infiniteScrollDistance]="1" (scrolled)="onScroll()">
             <div *ngFor="let item of items" class="col-12">
-            <app-list-item-application [item]="item" [user]="user" [canCopy]="true" (onReopen)="onReopen(item)" (onCopy)="onCopy(item)">
+            <app-list-item-application [item]="item" [user]="user" [canCopy]="true" (onCopy)="onCopy(item)">
               <p class="mb-1 h5">
               <a class="fw-bold text-primary text-decoration-none" [routerLink]="['/call-detail']" [queryParams]="{ callCode: item.call.codice }">{{ item.call.codice }}</a>
               <button *ngIf="item.call.descrizione" type="button" class="btn btn-link p-0 ms-1 align-baseline"
@@ -181,26 +181,6 @@ export class ApplicationListComponent extends CommonListComponent<Application> i
       orderBy: new FormControl('modifica'),
       orderDirection: new FormControl('desc'),
       applicationStatus: new FormControl(this.applicationStatus||'all'),
-    });
-  }
-
-  public onReopen(application: Application) {
-    const initialState = {
-      'body': 'message.application.reopen'
-    };
-
-    this.bsModalRef = this.modalService.show(ModalConfirmComponent, Object.assign({initialState}, { animated: true, class: 'modal-dialog-centered' }));
-    this.bsModalRef.content.confirm.subscribe(() => {
-      this.service.reopenApplication(application.objectId).subscribe(result => {
-        this.router.navigate(['/manage-application'],
-        {
-          relativeTo: this.route,
-          queryParams: { 
-            callId: application.call.getObjectId(), 
-            applicationId: application.getObjectId()
-          }
-        });
-      });  
     });
   }
 

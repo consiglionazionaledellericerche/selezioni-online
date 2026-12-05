@@ -8,6 +8,8 @@ import { AllowableAction } from '../../../common/model/allowableaction.enum';
 import { User } from '../../../auth/model/user.model';
 import { PrintApplicationComponent } from '../../../core/application/print-application.component';
 import { ModalService } from '../../modal/modal.service';
+import { ModalConfirmComponent } from '../wizard/modal-confirm.component';
+import { ApplicationService } from '../../../core/application/application.service';
 import { EsclusioneRiununcia } from '../../../core/application/esclusione-rinuncia.enum';
 import { ApplicationOperation } from '../../../core/application/application-operations.service';
 import { ApplicationOperationModalComponent } from '../../../core/application/operations/application-operation-modal.component';
@@ -63,11 +65,13 @@ interface ApplicationAction {
               <svg class="icon icon-white icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-pencil"></use></svg>
               {{ 'application.edit' | translate }}
             </a>
-            <a *ngIf="isActive && isDomandaConfermata && (isOwner() || user?.capabilities?.isAdmin)" class="btn btn-outline-primary btn-sm" href="javascript:"
-               (click)="reopenApplication()">
-              <svg class="icon icon-primary icon-sm me-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-exchange-circle"></use></svg>
+            <!-- riapertura: azione che annulla l'invio, quindi in evidenza come avvertimento e con conferma -->
+            <button *ngIf="isActive && isDomandaConfermata && (isOwner() || user?.capabilities?.isAdmin)" type="button"
+                    class="btn btn-sm btn-reopen" [disabled]="reopening" (click)="reopenApplication()">
+              <span *ngIf="reopening" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+              <svg *ngIf="!reopening" class="icon icon-sm me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-exchange-circle"></use></svg>
               {{ 'application.reopen' | translate }}
-            </a>
+            </button>
             <button type="button" class="btn btn-outline-primary btn-sm btn-action" (click)="printApplication()"
                     [itTooltip]="'application.print.application' | translate">
               <svg class="icon icon-primary icon-sm"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-print"></use></svg>
@@ -134,6 +138,7 @@ export class ListItemApplicationComponent {
     private modalService: ModalService,
     private manageCallService: ManageCallService,
     private translateService: TranslateService,
+    private applicationService: ApplicationService,
   ) {}
 
   @Input() item: Application = null;
@@ -302,8 +307,25 @@ export class ListItemApplicationComponent {
     return label === type ? ObjectType.readable(type) : label;
   }
 
+  public reopening = false;
+
+  /**
+   * Riapertura della domanda inviata: conferma (la domanda torna in bozza e va inviata di nuovo), chiamata al backend
+   * e apertura in modifica. Gestita qui, così funziona in tutte le liste (prima solo dove la lista ascoltava onReopen).
+   */
   public reopenApplication() {
-    this.onReopen.emit();
+    const modal = this.modalService.show(ModalConfirmComponent, Object.assign(
+      { initialState: { body: 'message.application.reopen' } }, { animated: true, class: 'modal-dialog-centered' }));
+    modal.content.confirm.subscribe(() => {
+      this.reopening = true;
+      this.applicationService.reopenApplication(this.item.objectId).subscribe(() => {
+        this.reopening = false;
+        this.onReopen.emit();
+        this.router.navigate(['/manage-application'], {
+          queryParams: { callId: this.item.call.objectId, applicationId: this.item.objectId }
+        });
+      }, () => this.reopening = false);
+    });
   }
 
   public copyApplication() {

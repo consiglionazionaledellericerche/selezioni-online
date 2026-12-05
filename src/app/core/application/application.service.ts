@@ -273,7 +273,10 @@ export class ApplicationService extends CommonService<Application> {
               }),
               catchError( (httpErrorResponse: HttpErrorResponse) => {
                 const springError = new SpringError(httpErrorResponse, this.translateService);
-                return observableThrowError(springError.getRestErrorMessage());
+                // il backend risponde {error: "message.error..."}: messaggio tradotto e mostrato (prima l'errore restava muto)
+                const message = springError.getRestErrorMessage();
+                this.apiMessageService.sendMessage(MessageType.ERROR, message ? this.translateService.instant(message) : 'Errore');
+                return observableThrowError(message);
               })
             );
         })

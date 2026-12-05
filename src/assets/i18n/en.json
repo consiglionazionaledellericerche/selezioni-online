@@ -835,6 +835,7 @@
       }
     },
     "error": {
+      "domanda.no.confermata": "The application has not been submitted: it cannot be reopened.",
       "caller": "The text contains characters or instructions that are not allowed",
       "caller.user": "You are not allowed to edit applications submitted by other users.",
       "allegati.alternative.curriculum.all.exists": "You have filled the \"A) Curriculum\" section and you have attached a \"Curriculum Vitae\" document. Please empty the section or delete the document.",
