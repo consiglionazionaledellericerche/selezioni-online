@@ -61,6 +61,8 @@ export class ManageDocumentComponent extends CommonEditComponent<Document>  impl
   @Input() typeId;  
   @Input() aspect: string[] = [];  
   @Input() upload: boolean = true;
+  /** File obbligatorio alla creazione (false per i documenti che valgono anche senza file, es. il PTA). */
+  @Input() fileRequired: boolean = true;
   /** Avviso sulle tipologie a documento unico (no per i documenti del vincitore, che non sono allegati della domanda). */
   @Input() monoWarning = true;
   /**
@@ -94,7 +96,7 @@ export class ManageDocumentComponent extends CommonEditComponent<Document>  impl
     });
     Object.keys(this.properties || {}).forEach(key => this.form.addControl(key, new FormControl(this.properties[key])));
     if (this.upload) {
-      this.form.addControl('file', new FormControl("", this.entity ? undefined : Validators.required));
+      this.form.addControl('file', new FormControl("", this.entity || !this.fileRequired ? undefined : Validators.required));
     } else {
       this.form.addControl('cmis:name', new FormControl(Helpers.getUniqueId(8)));
     }
@@ -152,7 +154,7 @@ export class ManageDocumentComponent extends CommonEditComponent<Document>  impl
     const link = links.map(key => String(this.form.controls[key].value || '').trim()).find(value => !!value);
     const file = this.form.controls['file'];
     if (file && !this.entity) {
-      file.setValidators(link ? null : Validators.required);
+      file.setValidators(link || !this.fileRequired ? null : Validators.required);
       file.updateValueAndValidity({ emitEvent: false });
     }
     return link;
@@ -166,6 +168,15 @@ export class ManageDocumentComponent extends CommonEditComponent<Document>  impl
       const title = Object.keys(this.form.controls).filter(key => /:titolo$/.test(key))
         .map(key => String(this.form.controls[key].value || '').trim()).find(value => !!value);
       const name = (title || 'Link esterno').replace(/[\\/:*?"<>|]/g, ' ').trim();
+      this.form.addControl('cmis:name', new FormControl(name));
+    }
+    // documento senza file né link (es. PTA): il nome viene dal codice o dal titolo, altrimenti è generato;
+    // senza nome il backend rifiutava con "Property cmis:name must be set!"
+    if (!link && !this.fileRequired && !this.entity && !this.form.value.file && !this.form.contains('cmis:name')) {
+      const value = (pattern: RegExp) => Object.keys(this.form.controls).filter(key => pattern.test(key))
+        .map(key => String(this.form.controls[key].value || '').trim()).find(text => !!text);
+      const name = (value(/:codice$/) || value(/:titolo$|^cm:title$/) || 'document_' + Date.now())
+        .replace(/[\\/:*?"<>|]/g, ' ').trim();
       this.form.addControl('cmis:name', new FormControl(name));
     }
     // tutti i campi obbligatori (anche quelli dei metadati del tipo) devono risultare compilati

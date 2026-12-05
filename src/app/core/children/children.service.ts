@@ -1,3 +1,4 @@
+import { Document } from '../../common/model/document.model';
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {CommonService} from '../../common/controller/common.service';
@@ -30,6 +31,16 @@ export interface AttiConcorsualiPage {
 
 @Injectable()
 export class ChildrenService extends CommonService<Attachment> {
+
+  /**
+   * Documenti di tipo non registrato in ObjectType (es. D:jconon_attachment_pta:document): invece del Document generico
+   * si usa Attachment, che legge anche protocollo e dati del PTA (codice, descrizione, periodo); prima andavano persi.
+   */
+  protected createInstance(cmisType: string, cmisBaseType: string): { new (): Attachment; } {
+    const model = super.createInstance(cmisType, cmisBaseType) as any;
+    return model === Document ? Attachment : model;
+  }
+
 
   public static ROUTE = 'children';
 

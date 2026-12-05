@@ -1,7 +1,8 @@
 import { Document } from '../../common/model/document.model';
 import {JsonProperty, JsonObject} from 'json2typescript';
 
-@JsonObject("Attachment")
+// identificatore diverso da quello di common/model/attachment.model: json2typescript li vuole unici
+@JsonObject("ChildrenAttachment")
 export class Attachment extends Document {
   @JsonProperty('jconon_protocollo:numero', null, true)
   public numeroProtocollo: string;

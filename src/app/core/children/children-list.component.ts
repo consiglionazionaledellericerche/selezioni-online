@@ -40,10 +40,14 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
               <use [attr.href]="'/bootstrap-italia/dist/svg/sprites.svg#' + icon(item)"></use>
             </svg>
             <div class="doc-text">
+              <!-- PTA: il titolo è il codice; l'eventuale file allegato si scarica dalla riga sotto -->
+              <span *ngIf="pta; else docTitle" class="doc-name">{{ item.ptaCodice || item.name }}</span>
+              <ng-template #docTitle>
               <button *ngIf="hasContent(item); else linkOnly" type="button" class="btn btn-link p-0 doc-name text-start"
                       (click)="getBlob(item.objectId, item.name)">
                 {{ item.name }}
               </button>
+              </ng-template>
               <!-- documento con il solo link esterno (nessun file): il nome è il titolo, il link si apre -->
               <ng-template #linkOnly>
                 <span class="doc-name">{{ item.name }}</span>
@@ -53,15 +57,21 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
               </div>
               <!-- descrizione del documento (pagine di documenti) e dati del PTA -->
               <div *ngIf="showDescription && item.description && item.description !== item.title" class="doc-description">{{ item.description }}</div>
-              <div *ngIf="pta && (item.ptaCodice || item.ptaDescrizione)" class="doc-pta">
-                <span *ngIf="item.ptaCodice"><span class="text-secondary">{{ 'library.pta.codice' | translate }}:</span> <strong>{{ item.ptaCodice }}</strong></span>
+              <div *ngIf="pta && (item.ptaDescrizione || item.ptaInizio || item.ptaFine)" class="doc-pta">
                 <span *ngIf="item.ptaDescrizione">{{ item.ptaDescrizione }}</span>
                 <span *ngIf="item.ptaInizio || item.ptaFine" class="text-secondary">
                   {{ item.ptaInizio | date:'dd/MM/yyyy' }}<ng-container *ngIf="item.ptaFine"> – {{ item.ptaFine | date:'dd/MM/yyyy' }}</ng-container>
                 </span>
               </div>
+              <!-- PTA con file allegato: nome del file e download -->
+              <div *ngIf="pta && hasContent(item)" class="doc-pta-file">
+                <button type="button" class="btn btn-link btn-sm p-0 text-start" (click)="getBlob(item.objectId, item.name)">
+                  <svg class="icon icon-xs icon-primary me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-download"></use></svg>{{ item.name }}
+                </button>
+              </div>
               <div class="doc-meta">
                 <span *ngIf="hasContent(item)">{{ format(item) }} · {{ item.getFileSize() }}</span>
+                <span *ngIf="pta && !hasContent(item)" class="text-secondary">{{ 'library.pta.no_file' | translate }}</span>
                 <span *ngIf="!hasContent(item) && linkOf(item) as link">
                   <svg class="icon icon-xs icon-primary" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-link"></use></svg>
                   <a [href]="link" target="_blank" rel="noopener noreferrer">{{ link }}</a>
@@ -111,6 +121,7 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
     .doc-meta .icon { width: .9rem; height: .9rem; fill: #5d7083; vertical-align: -2px; }
     .doc-macro { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .4rem; }
     .doc-description { font-size: .9rem; color: #33485c; margin-top: .25rem; }
+    .doc-pta-file { margin-top: .25rem; font-size: .9rem; }
     .doc-pta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .25rem; font-size: .9rem; }
     .icon-pdf { fill: #d9364f; } .icon-doc { fill: var(--app-primary); } .icon-sheet { fill: #008758; } .icon-other { fill: #5d7083; }
   `]

@@ -180,7 +180,8 @@ export class LibraryComponent implements OnInit, OnDestroy {
   /** Carica un documento nella cartella (come il pulsante Upload / Nuovo PTA del legacy). */
   upload(): void {
     const ref = this.modalService.show(ManageDocumentComponent, {
-      initialState: { parentId: this.folder.id, typeId: this.typeId, upload: true }, class: 'modal-lg'
+      // PTA: il file è facoltativo (come nel legacy), conta la scheda con codice, descrizione e periodo
+      initialState: { parentId: this.folder.id, typeId: this.typeId, upload: true, fileRequired: !this.pta }, class: 'modal-lg'
     });
     ref.content.event.subscribe((document: any) => {
       this.translateService.get('message.document.upload.success', { value: document && document.name })
