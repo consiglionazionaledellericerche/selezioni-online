@@ -82,6 +82,8 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
                 </span>
                 <span *ngIf="version(item)">{{ 'layout.attachments.version' | translate }} {{ version(item) }}</span>
               </div>
+              <!-- PTA: bandi collegati ed estrazione Excel dei soli bandi di questo PTA -->
+              <app-pta-calls *ngIf="pta" [ptaId]="item.objectId"></app-pta-calls>
               <!-- azioni degli allegati del bando (come nel legacy: aggiorna, autorizzazioni, spedisci allegato) -->
               <div *ngIf="callId" class="doc-macro">
                 <button *ngIf="canReplace(item)" type="button" class="btn btn-link btn-sm p-0" (click)="replaceInput.click()">

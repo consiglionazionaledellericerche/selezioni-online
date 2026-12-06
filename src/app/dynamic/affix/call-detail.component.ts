@@ -58,6 +58,39 @@ import { Sede } from '../../common/model/sede.model';
               </app-control-select-model>
             </div>
           </div>
+          <!-- ribando e PTA di riferimento: solo bandi a tempo indeterminato (come il form legacy dei tempi indeterminati) -->
+          <div *ngIf="isTind" class="row g-3 mt-1">
+            <div class="col-12">
+              <div class="config-panel">
+                <app-control-toggle [inline]="true" [label]="'label.jconon_call.aspect_recall' | translate" [formControlName]="recallControl"></app-control-toggle>
+                <div class="config-panel-body row g-3" *ngIf="form.value[recallControl]">
+                  <div class="form-group col-12 select-wrapper">
+                    <label for="call-recall" class="active">{{ 'label.jconon_call.recall' | translate }} *</label>
+                    <select id="call-recall" formControlName="jconon_call_aspect_recall:noderef"
+                            [class.is-invalid]="invalid('jconon_call_aspect_recall:noderef')">
+                      <option [ngValue]="null"></option>
+                      <option *ngFor="let option of recallOptions" [ngValue]="option.value">{{ option.codice }}{{ option.sede ? ' - ' + option.sede : '' }}</option>
+                    </select>
+                    <small class="form-text text-secondary">{{ 'label.jconon_call.recall_info' | translate }}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="config-panel">
+                <app-control-toggle [inline]="true" [label]="'label.jconon_call.aspect_pta' | translate" [formControlName]="ptaControl"></app-control-toggle>
+                <div class="config-panel-body row g-3" *ngIf="form.value[ptaControl]">
+                  <div class="form-group col-12 select-wrapper">
+                    <label for="call-pta" class="active">{{ 'label.jconon_call.pta' | translate }} *</label>
+                    <select id="call-pta" formControlName="jconon_attachment_pta:noderef" [class.is-invalid]="invalid('jconon_attachment_pta:noderef')">
+                      <option [ngValue]="null"></option>
+                      <option *ngFor="let option of ptaOptions" [ngValue]="option.value">{{ option.codice }}{{ option.descrizione ? ' - ' + option.descrizione : '' }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           <!-- campi in più dell'installazione (es. disciplina dei bandi Lincei), vedi src/brand -->
           <app-aspect-generic *ngIf="extraForm" [data]="data" [form]="form" [aspectType]="data.objectTypeId"
             [formName]="extraForm" [handledProperties]="handledProperties()" aspectMode="call"></app-aspect-generic>
@@ -219,6 +252,28 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
     /** Pubblicazione in Gazzetta Ufficiale e sul portale inPA: interruttori che aggiungono o tolgono l'aspect. */
     public readonly guControl = ASPECT_CONTROL_PREFIX + 'P:jconon_call:aspect_gu';
     public readonly inpaControl = ASPECT_CONTROL_PREFIX + 'P:jconon_call:aspect_inpa';
+    public readonly recallControl = ASPECT_CONTROL_PREFIX + 'P:jconon_call_aspect_recall:aspect';
+    public readonly ptaControl = ASPECT_CONTROL_PREFIX + 'P:jconon_attachment_pta:aspect';
+    public recallOptions: { value: string, codice: string, sede: string }[] = [];
+    public ptaOptions: { value: string, codice: string, descrizione: string }[] = [];
+
+    /** Bandi a tempo indeterminato (F:jconon_call_tind:folder e sottotipi): hanno ribando e PTA di riferimento. */
+    public get isTind(): boolean {
+      return !!this.data && String(this.data.objectTypeId || '').startsWith('F:jconon_call_tind:');
+    }
+
+    /** Riferimento salvato nella forma delle scelte (id senza "workspace://SpacesStore/" né versione). */
+    private static noderefId(value: string): string {
+      if (!value) {
+        return null;
+      }
+      return value.substring(value.lastIndexOf('/') + 1).split(';')[0];
+    }
+
+    public invalid(name: string): boolean {
+      const control = this.form.get(name);
+      return !!control && control.invalid && (control.dirty || control.touched);
+    }
 
     /** Campi in più dell'installazione (form del bulkinfo, vedi src/brand). */
     public readonly extraForm = BRAND.callExtraForms.detail;
@@ -356,6 +411,53 @@ export class JcononAffixCallDetailComponent extends DynamicComponent<Call> {
       this.form.addControl('jconon_call:data_fine_invio_domande',
         new FormControl({ value: this.data.data_fine_invio_domande_initial || this.data.data_fine_invio_domande, disabled: !!this.data.pubblicato }));
       this.addPublication();
+      if (this.isTind) {
+        this.addRecallAndPta();
+      }
+    }
+
+    /**
+     * Ribando (bando di riferimento) e PTA di riferimento, come gli aspect del legacy: interruttore e scelta obbligatoria
+     * quando è acceso; spento, la scelta viene ripulita e non salvata. I bandi proposti per il ribando sono dello stesso
+     * tipo e, se c'è, dello stesso profilo (si aggiornano al cambio del profilo).
+     */
+    private addRecallAndPta(): void {
+      const recall = hasAspect(this.data, 'P:jconon_call_aspect_recall:aspect');
+      const pta = hasAspect(this.data, 'P:jconon_attachment_pta:aspect');
+      this.form.addControl(this.recallControl, new FormControl(recall));
+      this.form.addControl('jconon_call_aspect_recall:noderef',
+        new FormControl({ value: JcononAffixCallDetailComponent.noderefId(this.data.recall_noderef), disabled: !recall }, Validators.required));
+      this.form.addControl(this.ptaControl, new FormControl(pta));
+      this.form.addControl('jconon_attachment_pta:noderef',
+        new FormControl({ value: JcononAffixCallDetailComponent.noderefId(this.data.pta_noderef), disabled: !pta }, Validators.required));
+      const toggle = (control: string, field: string) => this.subscriptions.add(
+        this.form.get(control).valueChanges.subscribe(on => {
+          const target = this.form.get(field);
+          if (on) {
+            target.enable({ emitEvent: false });
+          } else {
+            if (target.value !== null && target.value !== undefined && target.value !== '') {
+              target.setValue(null, { emitEvent: false });
+            }
+            target.disable({ emitEvent: false });
+          }
+        }));
+      toggle(this.recallControl, 'jconon_call_aspect_recall:noderef');
+      toggle(this.ptaControl, 'jconon_attachment_pta:noderef');
+      this.manageCallService.ptaOptions().subscribe(options => {
+        this.ptaOptions = options || [];
+        this.changeDetectorRef.markForCheck();
+      });
+      const loadRecall = (profilo: string) => this.manageCallService.recallOptions(this.data.objectTypeId, profilo, this.data.objectId)
+        .subscribe(options => {
+          this.recallOptions = options || [];
+          this.changeDetectorRef.markForCheck();
+        });
+      const profiloControl = this.form.get('jconon_call:profilo');
+      loadRecall(profiloControl ? profiloControl.value : this.data.profilo);
+      if (profiloControl) {
+        this.subscriptions.add(profiloControl.valueChanges.subscribe(value => loadRecall(value)));
+      }
     }
 
     /**

@@ -299,6 +299,19 @@ export class ManageCallService {
     return this.post(this.callPath(callId) + '/draft-reminder', {});
   }
 
+  /** PTA selezionabili come riferimento del bando (valore: nodeRef). */
+  ptaOptions(): Observable<{ value: string, codice: string, descrizione: string }[]> {
+    return this.get(ManageCallService.URL + '/pta-options');
+  }
+
+  /** Bandi selezionabili come riferimento di un ribando (stesso tipo, ultimi 5 anni, stesso profilo se indicato). */
+  recallOptions(type: string, profilo: string, exclude: string): Observable<{ value: string, codice: string, sede: string }[]> {
+    let params = new HttpParams().set('type', type);
+    if (profilo) { params = params.set('profilo', profilo); }
+    if (exclude) { params = params.set('exclude', exclude); }
+    return this.get(ManageCallService.URL + '/recall-options', params);
+  }
+
   /* Pubblicazione, eliminazione, bandi figli */
 
   publish(callId: string, publish: boolean): Observable<{published: boolean}> {

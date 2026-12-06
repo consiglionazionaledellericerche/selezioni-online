@@ -124,6 +124,12 @@ export class Call extends Folder {
   // jconon_call:aspect_inpa
   @JsonProperty('jconon_call:data_pubblicazione_inpa', DateConverter, true)
   public data_pubblicazione_inpa: Date;
+  /** Ribando (P:jconon_call_aspect_recall:aspect) e PTA di riferimento (P:jconon_attachment_pta:aspect): nodeRef. */
+  @JsonProperty('jconon_call_aspect_recall:noderef', String, true)
+  public recall_noderef: string = undefined;
+  @JsonProperty('jconon_attachment_pta:noderef', String, true)
+  public pta_noderef: string = undefined;
+
   // jconon_call:aspect_inquadramento
   @JsonProperty('jconon_call:profilo', String, true)
   public profilo: string;

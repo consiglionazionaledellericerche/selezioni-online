@@ -77,6 +77,7 @@ import {ShowColorComponent} from './show/show-color.component';
 import {ShowBooleanComponent} from './show/show-boolean.component';
 
 import {ChildrenListComponent} from '../../core/children/children-list.component';
+import { PtaCallsComponent } from '../../core/library/pta-calls.component';
 import {CallActionsComponent} from './list/call-actions.component';
 import {ChildrenService} from '../../core/children//children.service';
 
@@ -151,6 +152,7 @@ import { ConfigService } from '../../core/config.service';
         AttachmentListComponent,
     ],
     imports: [
+        PtaCallsComponent,
         ItDropdownModule,
         ItPopoverDirective,
         ItTooltipDirective,

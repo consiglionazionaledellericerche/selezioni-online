@@ -35,6 +35,7 @@
       "subtitle": "Graduatorie vigenti - Tempo Indeterminato"
     },
     "pta": {
+      "calls": {"show": "Bandi collegati", "export": "Estrazione Excel dei bandi", "loading": "Caricamento dei bandi…", "none": "Nessun bando collegato a questo PTA.", "posti": "{{value}} posti"},
       "no_file": "Nessun file allegato",
       "menu": "PTA",
       "title": "PTA",
@@ -1265,6 +1266,11 @@
       "no": "No"
     },
     "jconon_call": {
+      "aspect_recall": "Ribando",
+      "recall": "Bando di riferimento",
+      "recall_info": "Bandi dello stesso tipo e profilo degli ultimi 5 anni.",
+      "aspect_pta": "PTA",
+      "pta": "PTA di riferimento",
       "group_multiple_application": "Gruppo bandi con domanda multipla",
       "elenco_sezioni_domanda": "Sezioni della domanda",
       "elenco_field_not_required": "Campi non obbligatori",
