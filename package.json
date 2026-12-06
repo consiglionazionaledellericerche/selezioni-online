@@ -7,7 +7,8 @@
     "start": "ng serve --poll=1000 --host 0.0.0.0 --live-reload -o",
     "build": "ng build",
     "test": "ng test",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "pwa:screenshots": "node scripts/pwa-screenshots.mjs"
   },
   "private": true,
   "dependencies": {
@@ -43,6 +44,7 @@
     "@angular/compiler-cli": "^21.2.0",
     "@types/file-saver": "^2.0.7",
     "@types/jquery": "^3.5.32",
+    "playwright": "^1.65.2",
     "typescript": "~5.9.2"
   },
   "overrides": {

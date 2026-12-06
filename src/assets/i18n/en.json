@@ -2198,6 +2198,7 @@
       }
     },
     "install": {
+      "banner": {"title": "Install Selezioni online CNR", "info": "Add the app to your device: it opens like an application and can send you notifications about calls and deadlines.", "later": "Not now"},
       "title": "Install the app",
       "info": "Add Selezioni online CNR to your device to open it like an app and receive notifications.",
       "button": "Install the app",

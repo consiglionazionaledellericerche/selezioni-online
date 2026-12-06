@@ -2655,6 +2655,7 @@
       }
     },
     "install": {
+      "banner": {"title": "Installa Selezioni online CNR", "info": "Aggiungi l'app al dispositivo: si apre come un'applicazione e può inviarti notifiche su bandi e scadenze.", "later": "Non ora"},
       "title": "Installa l'app",
       "info": "Aggiungi Selezioni online CNR al tuo dispositivo per aprirla come un'app e ricevere le notifiche.",
       "button": "Installa l'app",

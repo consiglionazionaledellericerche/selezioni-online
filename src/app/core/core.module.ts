@@ -15,6 +15,7 @@ import {CoreRoutingModule} from './core-routing.module';
 
 
 import {HomeComponent} from './home/home.component';
+import { InstallBannerComponent } from './push/install-banner.component';
 import {SearchComponent} from './search/search.component';
 import { SearchService} from './search/search.service';
 
@@ -101,6 +102,7 @@ import { CustomTranslationCompiler } from '../common/helpers/translation-compile
         LibraryComponent,
     ],
     imports: [
+    InstallBannerComponent,
         CallParentComponent,
         AuthorityPickerComponent,
         ContentLinksDirective,
