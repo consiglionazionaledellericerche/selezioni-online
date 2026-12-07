@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ElementRef, NgZone, OnDestroy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { FaqItem, FrontOfficeService, Notice } from '../../core/frontoffice/frontoffice.service';
@@ -147,7 +147,7 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
     </form>
 
     <app-layout-wait [loaded]="items"></app-layout-wait>
-    <p *ngIf="items" class="small text-secondary">{{ 'notice.found' | translate:{ value: items.length } }}</p>
+    <p *ngIf="items" class="small text-secondary">{{ 'notice.found' | translate:{ value: (total >= 0 ? total : items.length) } }}</p>
     <div *ngIf="items && !items.length" class="alert alert-info">{{ 'no_item' | translate }}</div>
     <div *ngFor="let item of items" class="card shadow-sm mb-3">
       <div class="card-body">
@@ -168,6 +168,11 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
         </div>
       </div>
     </div>
+    <!-- scroll infinito: quando questo elemento entra nello schermo si carica la pagina successiva -->
+    <div *ngIf="kind === 'notice' && hasMore" #moreSentinel class="text-center my-3 small text-secondary" aria-live="polite">
+      <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+      {{ 'notice.load_more' | translate:{ value: items?.length, total: (total >= 0 ? total : '…') } }}
+    </div>
   `,
     styles: [`
     .notice-text { white-space: pre-line; }
@@ -181,9 +186,15 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
     .fo-form .form-text { display: block; margin-top: .5rem; }
   `]
 })
-export class FrontOfficeAdminComponent implements OnInit {
+export class FrontOfficeAdminComponent implements OnInit, OnDestroy {
     public kind: 'notice' | 'faq' = 'notice';
     public items: any[];
+    /** Avvisi a pagine (il caricamento di tutti richiedeva ~10s): totale dal backend (-1 se non noto) e pagina corrente. */
+    public total = -1;
+    public hasMore = false;
+    public loadingMore = false;
+    private page = 0;
+    private static readonly PAGE_SIZE = 20;
     public types: string[] = [];
     public styles = ['information', 'success', 'warning', 'alert', 'error'];
     public filters: FormGroup;
@@ -196,7 +207,8 @@ export class FrontOfficeAdminComponent implements OnInit {
                 private cacheService: CacheService,
                 private apiMessageService: ApiMessageService,
                 private modalService: ModalService,
-                private translateService: TranslateService) {}
+                private translateService: TranslateService,
+                private zone: NgZone) {}
 
     ngOnInit(): void {
         this.filters = this.formBuilder.group({ typeBando: [''], after: [''], before: [''], filter: [''] });
@@ -215,14 +227,76 @@ export class FrontOfficeAdminComponent implements OnInit {
 
     load(): void {
         this.items = undefined;
+        this.total = -1;
+        this.hasMore = false;
+        this.page = 0;
+        this.fetch();
+    }
+
+    /** Pagina successiva degli avvisi, aggiunta in fondo all'elenco. */
+    /** Elemento in fondo all'elenco osservato per lo scroll infinito (compare solo se ci sono altri avvisi). */
+    @ViewChild('moreSentinel') set moreSentinel(ref: ElementRef<HTMLElement>) {
+        this.observer?.disconnect();
+        this.sentinel = ref ? ref.nativeElement : null;
+        if (ref && typeof IntersectionObserver !== 'undefined') {
+            this.observer = new IntersectionObserver(entries => {
+                if (entries.some(entry => entry.isIntersecting) && this.hasMore && !this.loadingMore) {
+                    this.zone.run(() => this.loadMore());
+                }
+            }, { rootMargin: '300px 0px' });
+            this.observer.observe(ref.nativeElement);
+        }
+    }
+    private observer: IntersectionObserver;
+    private sentinel: HTMLElement;
+
+    /**
+     * Dopo una pagina l'elemento può essere ancora visibile (elenco corto, schermo alto): l'osservatore avvisa solo ai
+     * cambi, quindi lo si riaggancia per ricevere subito lo stato attuale e caricare un'altra pagina se serve.
+     */
+    private reobserve(): void {
+        if (this.observer && this.sentinel) {
+            this.observer.unobserve(this.sentinel);
+            this.observer.observe(this.sentinel);
+        }
+    }
+
+    ngOnDestroy(): void {
+        this.observer?.disconnect();
+    }
+
+    loadMore(): void {
+        if (this.loadingMore || !this.hasMore) {
+            return;
+        }
+        this.page++;
+        this.loadingMore = true;
+        this.fetch();
+    }
+
+    private fetch(): void {
         const v = this.filters.value;
         const millis = (day: string) => day ? String(new Date(day + 'T12:00:00Z').getTime()) : '';
         const filters: any = { typeBando: v.typeBando, after: millis(v.after), before: millis(v.before) };
         if (this.kind === 'faq') {
             filters.filter = v.filter;
+        } else {
+            filters.page = String(this.page);
+            filters.size = String(FrontOfficeAdminComponent.PAGE_SIZE);
         }
         const request: Observable<any> = this.kind === 'notice' ? this.frontOffice.manageNotices(filters) : this.frontOffice.manageFaq(filters);
-        request.subscribe((result: any) => this.items = result?.docs || [], () => this.items = []);
+        request.subscribe((result: any) => {
+            const docs = result?.docs || [];
+            this.items = this.page > 0 && this.items ? this.items.concat(docs) : docs;
+            this.total = typeof result?.total === 'number' ? result.total : -1;
+            this.hasMore = !!result?.hasMore;
+            this.loadingMore = false;
+            setTimeout(() => this.reobserve());
+        }, () => {
+            this.items = this.items || [];
+            this.hasMore = false;
+            this.loadingMore = false;
+        });
     }
 
     create(): void {

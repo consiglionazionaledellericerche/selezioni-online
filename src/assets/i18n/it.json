@@ -2712,6 +2712,7 @@
     }
   },
   "notice": {
+    "load_more": "Caricamento di altri avvisi ({{value}} di {{total}})…",
     "title": "Avvisi",
     "convocation_published": "Avviso di convocazione pubblicato.",
     "convocation_error": "Convocazione caricata, ma non è stato possibile creare l'avviso automatico: crearlo da Amministratore > Avvisi.",

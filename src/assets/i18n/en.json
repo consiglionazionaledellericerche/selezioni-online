@@ -2273,6 +2273,7 @@
     }
   },
   "notice": {
+    "load_more": "Loading more notices ({{value}} of {{total}})…",
     "title": "Notices",
     "convocation_published": "Convocation notice published.",
     "convocation_error": "Convocation uploaded, but the automatic notice could not be created: create it from Administrator > Notices.",

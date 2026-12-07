@@ -1358,24 +1358,24 @@ select.form-select:focus, .select-wrapper select:focus { border-bottom-color: va
   color: #5d7083;
 }
 .nav-panel-section.is-enabled { color: #008055; }
-.nav-panel-row.is-enabled { background: #f0f8f4; border-left-color: #008055; }
-.nav-panel-row.is-enabled:hover,
-.nav-panel-row.is-enabled:focus-visible { background: #e3f2ea; border-left-color: #008055; }
+/* righe "abilitato": stesso fondo delle altre, si distinguono per l'etichetta e per la sezione */
 .nav-panel-row:not(.is-enabled) .nav-panel-code { font-weight: 600; }
 .nav-panel-enabled {
   display: inline-flex;
   align-items: center;
   gap: .2rem;
   margin-left: .4rem;
-  padding: .05rem .45rem;
+  padding: 0 .45rem;
   border-radius: 999px;
-  background: #008055;
-  color: #fff;
+  border: 1px solid #008055;
+  background: #fff;
+  color: #00704a;
   font-size: .68rem;
   font-weight: 600;
+  line-height: 1.4;
   vertical-align: middle;
 }
-.nav-panel-enabled .icon { fill: #fff; width: .85rem; height: .85rem; }
+.nav-panel-enabled .icon { fill: #008055; width: .8rem; height: .8rem; }
 .nav-panel-dates { font-variant-numeric: tabular-nums; }
 
 /* configurazione del bando: ogni interruttore in un pannello come le dichiarazioni della domanda

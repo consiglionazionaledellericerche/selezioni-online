@@ -46,7 +46,8 @@ export class FrontOfficeService {
     return this.get<{ docs: Notice[] }>('/notices').pipe(map(r => r?.docs || []), catchError(() => of([])));
   }
 
-  manageNotices(filters: { [key: string]: string } = {}): Observable<{ docs: Notice[], maxNotice?: number }> {
+  /** Avvisi (amministratori), a pagine: con page e size il backend restituisce solo la pagina, total e hasMore. */
+  manageNotices(filters: { [key: string]: string } = {}): Observable<{ docs: Notice[], maxNotice?: number, total?: number, hasMore?: boolean }> {
     return this.get('/notices/manage', filters);
   }
 
