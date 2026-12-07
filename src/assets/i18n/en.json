@@ -2371,5 +2371,10 @@
     "confirm": "Send the reminder to the applicants of {{value}} draft applications?",
     "confirm_yes": "Yes, send",
     "done": "Reminder sent: {{value}} emails."
+  },
+  "scheda": {
+    "from": "from",
+    "to": "to",
+    "in_corso": "ongoing"
   }
 }

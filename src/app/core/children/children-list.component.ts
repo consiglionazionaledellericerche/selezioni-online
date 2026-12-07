@@ -50,7 +50,21 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
               </ng-template>
               <!-- documento con il solo link esterno (nessun file): il nome è il titolo, il link si apre -->
               <ng-template #linkOnly>
-                <span class="doc-name">{{ item.name }}</span>
+                <!-- senza file (es. schede anonime): titolo dai dati della scheda invece del nome generato -->
+                <span class="doc-name">{{ item.schedaTitle?.() || item.title || item.name }}</span>
+                <div *ngIf="item.schedaKind?.() as kind" class="doc-scheda small text-secondary">
+                  <ng-container *ngIf="kind === 'period'">
+                    <ng-container *ngIf="item.schedaInizio">{{ 'scheda.from' | translate }} {{ item.schedaInizio | date:'dd/MM/yyyy' }}</ng-container>
+                    <ng-container *ngIf="item.schedaFine && !item.isInCorso()"> {{ 'scheda.to' | translate }} {{ item.schedaFine | date:'dd/MM/yyyy' }}</ng-container>
+                    <span *ngIf="item.isInCorso()" class="badge bg-success ms-1">{{ 'scheda.in_corso' | translate }}</span>
+                  </ng-container>
+                  <ng-container *ngIf="kind === 'dottorato'">
+                    {{ item.dottoratoUniversita }}<ng-container *ngIf="item.dottoratoData"> · {{ item.dottoratoData | date:'dd/MM/yyyy' }}</ng-container>
+                  </ng-container>
+                  <ng-container *ngIf="kind === 'laurea'">
+                    {{ item.laureaIstituto }}<ng-container *ngIf="item.laureaData"> · {{ item.laureaData | date:'dd/MM/yyyy' }}</ng-container>
+                  </ng-container>
+                </div>
               </ng-template>
               <div class="doc-type">
                 {{ item.objectTypeId | translate }}<ng-container *ngIf="item.title && item.title !== item.name"> · {{ item.title }}</ng-container>

@@ -2810,5 +2810,10 @@
     "confirm": "Inviare il promemoria ai candidati di {{value}} domande in bozza?",
     "confirm_yes": "Sì, invia",
     "done": "Promemoria inviato: {{value}} email spedite."
+  },
+  "scheda": {
+    "from": "dal",
+    "to": "al",
+    "in_corso": "in corso"
   }
 }
