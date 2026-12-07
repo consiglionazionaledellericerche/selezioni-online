@@ -1481,6 +1481,7 @@
     "disattivata": "Disabled"
   },
   "application": {
+    "call": {"open_detail": "Open the call details", "unsaved": "There are unsaved changes to the application: going to the call details they will be lost. Do you want to continue?"},
     "protocol": "Protocol no. {{value}}",
     "protocol_date": "of {{value}}",
     "integration": {"type": "Document type", "upload": "Add attachment"},
@@ -2376,5 +2377,11 @@
     "from": "from",
     "to": "to",
     "in_corso": "ongoing"
+  },
+  "user_applications": {
+    "title": "Applicant's applications",
+    "all": "All applications",
+    "sent": "Submitted",
+    "draft": "Drafts"
   }
 }

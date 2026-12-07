@@ -193,14 +193,15 @@ export class ApplicationUserListComponent extends CommonListComponent<Applicatio
 
   public buildFilterForm(): FormGroup {
     return this.formBuilder.group({
-      user: new FormControl(''),
+      // filtri dall'URL (es. "Domande del candidato" dalla scheda dell'utente)
+      user: new FormControl(this.route.snapshot.queryParams['user'] || ''),
       fetchCall: new FormControl(true),
       orderBy: new FormControl('modifica'),
       orderDirection: new FormControl('desc'),
       applicationStatus: new FormControl(this.route.snapshot.queryParams['applicationStatus'] || 'all'),
       firstname: new FormControl(''),
       lastname: new FormControl(''),
-      codicefiscale: new FormControl(''),
+      codicefiscale: new FormControl(this.route.snapshot.queryParams['codicefiscale'] || ''),
       callId: new FormControl(this.callId || ''),
     });
   }

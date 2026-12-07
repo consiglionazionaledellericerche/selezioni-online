@@ -43,13 +43,20 @@ import { PrintApplicationComponent } from './print-application.component';
     <div *ngIf="isLoaded() && !isEntityError">
       <div class="shadow-none p-3 px-1 py-3 mx-n3" #cardApplication>
         <div class="text-end">
-          <span>{{'application.call.title' | translate:{value: call.codice} }}</span>
+          <!-- su una riga: codice del bando (porta al dettaglio; con modifiche non salvate chiede conferma) e allegati del bando -->
+          <div class="call-head d-inline-flex flex-wrap align-items-center justify-content-end gap-3">
+            <a href="javascript:" class="call-link" (click)="openCallDetail()" [attr.title]="'application.call.open_detail' | translate">
+              <svg class="icon icon-sm icon-primary me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-file"></use></svg>{{'application.call.title' | translate:{value: call.codice} }}
+            </a>
+            <span class="call-head-sep" aria-hidden="true"></span>
+            <app-show-children-modal
+              [parentId]="call.objectId"
+              variant="link"
+              linkLabel="layout.call_documents"
+              [modal_title]="'call.attach_to' | translate:{value: call.codice}">
+            </app-show-children-modal>
+          </div>
           <app-call-parent class="d-block" [call]="call"></app-call-parent>
-          <app-show-children-modal 
-            [parentId] = "call.objectId" 
-            [buttonClass] = "'text-primary'"
-            [modal_title]="'call.attach_to' | translate:{value: call.codice}">
-          </app-show-children-modal>
         </div>
         <h4 class="text-center">{{ 'application.title' | translate}}</h4>
         <h5 class="text-center" innerHtml="{{translateService.currentLang == 'it'? call.descrizione : call.descrizione_en}}"></h5>
@@ -448,6 +455,19 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
       'application': this.entity
     };
     this.modalService.show(PrintApplicationComponent, Object.assign({initialState}, { animated: true, class: 'modal-dialog-left' }));
+  }
+
+  /** Dettaglio del bando; se la sezione ha modifiche non salvate avvisa che andrebbero perse. */
+  public openCallDetail(): void {
+    const go = () => this.router.navigate(['/call-detail'], { queryParams: { callCode: this.call.codice } });
+    if (this.preview || !this.form || this.form.pristine) {
+      go();
+      return;
+    }
+    const modal = this.modalService.show(ModalConfirmComponent, Object.assign(
+      { initialState: { body: this.translateService.instant('application.call.unsaved') } },
+      { animated: true, class: 'modal-dialog-centered' }));
+    modal.content.confirm.subscribe(() => go());
   }
 
   public deleteApplication(event: Event) {

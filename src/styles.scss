@@ -1433,3 +1433,11 @@ select.form-select:focus, .select-wrapper select:focus { border-bottom-color: va
 }
 .btn.btn-reopen:hover .icon { fill: #b86600; }
 .btn.btn-reopen:disabled { opacity: .6; }
+
+/* domanda di partecipazione: riga in alto con il codice del bando (link al dettaglio) e gli allegati del bando */
+.call-head { font-size: .95rem; }
+.call-head .call-link,
+.call-head .action-link { display: inline-flex; align-items: center; font-weight: 600; text-decoration: none; }
+.call-head .call-link:hover,
+.call-head .action-link:hover { text-decoration: underline; }
+.call-head-sep { width: 1px; height: 1.25rem; background: #c5d0db; }

@@ -1186,6 +1186,8 @@
       "F": "LA SOTTOSCRITTA"
     },
     "call": {
+      "open_detail": "Apri il dettaglio del bando",
+      "unsaved": "Ci sono modifiche alla domanda non ancora salvate: andando al dettaglio del bando verranno perse. Vuoi continuare?",
       "title": "BANDO DI SELEZIONE N. {{value}}"
     }
   },
@@ -2815,5 +2817,11 @@
     "from": "dal",
     "to": "al",
     "in_corso": "in corso"
+  },
+  "user_applications": {
+    "title": "Domande del candidato",
+    "all": "Tutte le domande",
+    "sent": "Inviate",
+    "draft": "In bozza"
   }
 }
