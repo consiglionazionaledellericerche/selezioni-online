@@ -7,6 +7,8 @@ import { Brand } from './brand.model';
 export const BRAND: Brand = {
   callExtraForms: {},
   helpdesk: true,
+  // pagine dei documenti nascoste dal menu (es. per i Lincei: libraryHidden: ['graduatorie', 'pta'])
+  libraryHidden: [],
   spid: false,
   footer: {
     organization: 'Consiglio Nazionale delle Ricerche',

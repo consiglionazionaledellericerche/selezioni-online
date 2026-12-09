@@ -1481,6 +1481,7 @@
     "disattivata": "Disabled"
   },
   "application": {
+    "print": {"application": "Print application", "download": "Download", "new": "New", "old": "History", "dic_sost": {"button": "Print", "popover": "Print the substitute declarations form to sign and attach"}, "trattamento_dati_personali": {"button": "Print", "popover": "Print the personal data processing form to sign and attach"}, "last_title": "Latest available print", "none": "No print of the application is available yet.", "new_title": "New print", "request": "Request a new print", "no_previous": "There are no previous versions."},
     "call": {"open_detail": "Open the call details", "unsaved": "There are unsaved changes to the application: going to the call details they will be lost. Do you want to continue?"},
     "protocol": "Protocol no. {{value}}",
     "protocol_date": "of {{value}}",
@@ -2235,6 +2236,7 @@
     "info": "The placeholder is replaced with the application or call data."
   },
   "document": {
+    "history": {"version": "Version", "title": "Previous versions", "detail": "updated on {{lastModificationDate}}, size {{contentStreamLength}}", "hint": "Click a version to download its PDF.", "download": "Download version {{value}}"},
     "visibility": {
       "label": "Visibility",
       "public": "Public",

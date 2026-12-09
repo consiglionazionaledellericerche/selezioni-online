@@ -1139,6 +1139,11 @@
     "send": "Invia domanda",
     "delete": "Cancella domanda",
     "print": {
+      "last_title": "Ultima stampa disponibile",
+      "none": "Non è ancora disponibile una stampa della domanda.",
+      "new_title": "Nuova stampa",
+      "request": "Richiedi una nuova stampa",
+      "no_previous": "Non ci sono versioni precedenti.",
       "application": "Stampa domanda",
       "download": "Scarica",
       "new": "Nuova",
@@ -1246,6 +1251,8 @@
     },
     "last_modified": ", ultima modifica: {{value}}",
     "history": {
+      "hint": "Clicca su una versione per scaricarne il PDF.",
+      "download": "Scarica la versione {{value}}",
       "version": "Versione",
       "title": "Versioni Precedenti",
       "detail": "aggiornata il {{lastModificationDate}} di dimensione {{contentStreamLength}}"

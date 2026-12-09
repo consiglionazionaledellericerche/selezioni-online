@@ -542,7 +542,7 @@ export class ManageCallService {
 
   private handleError(error: HttpErrorResponse): Observable<never> {
     const message = error.status === 403 ? 'admin.error.forbidden' :
-      (error.error && (error.error.message || error.error.error)) || 'admin.error.generic';
+      (error.error && (error.message || error.error.message || error.error.error)) || 'admin.error.generic';
     this.apiMessageService.sendMessage(MessageType.ERROR, message);
     return throwError(message);
   }

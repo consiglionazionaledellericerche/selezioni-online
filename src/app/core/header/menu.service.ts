@@ -71,7 +71,7 @@ export class MenuService {
         new MenuItem('library.graduatorie.menu', undefined, '/graduatorie', 'library.graduatorie.menu', 'GET', 'graduatorie'),
         new MenuItem('library.pta.menu', undefined, '/pta', 'library.pta.menu', 'GET', 'pta'),
         new MenuItem('library.modelli.menu', undefined, '/modelli', 'library.modelli.menu', 'GET', 'modelli')
-      ], undefined, 'library');
+      ].filter(item => !(BRAND.libraryHidden || []).includes(item.path.substring(1))), undefined, 'library');
 
       return observableOf(new NavbarMenu([application, application_user, ...(BRAND.helpdesk === false ? [] : [helpdesk]),
         faq, contacts, callMenu, adminMenu, libraryMenu]));

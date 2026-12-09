@@ -28,6 +28,11 @@ export interface Brand {
    * Per il CNR SPID passa dall'SSO (OIDC) e l'opzione resta spenta.
    */
   spid?: boolean;
+  /**
+   * Pagine dei documenti da non mostrare nel menu "Documenti" (es. ["graduatorie", "pta"] per i Lincei): id delle
+   * pagine legacy manuali, graduatorie, pta, modelli.
+   */
+  libraryHidden?: string[];
   /** HelpDesk disponibile (predefinito sì): se false spariscono menu, pagina, link, sezione del bando e testi. */
   helpdesk?: boolean;
   /** Piè di pagina: ente, indirizzo, link, social, logo esteso e note legali (le voci vuote non compaiono). */

@@ -45,7 +45,7 @@ export class CacheService {
                     return paesi;
                 }),
                 catchError((error: HttpErrorResponse) => {
-                    this.apiMessageService.sendMessage(MessageType.ERROR, error.error.error_description);
+                    this.apiMessageService.sendMessage(MessageType.ERROR, error?.error?.error_description || error.message);
                     return observableThrowError(error);
                 })
             );
