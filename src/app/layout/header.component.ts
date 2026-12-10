@@ -237,6 +237,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   public managerCalls: any[] = [];
   public commissionCalls: any[] = [];
+  /** Configurazione del video sulla parità di genere e stato per l'utente (visto o no). */
+  public commissionGender: {enabled: boolean, watched: boolean} = null;
   public openMega: string = null;
   private megaRequests = new Subscription();
 
@@ -245,6 +247,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.megaRequests = new Subscription();
     this.managerCalls = [];
     this.commissionCalls = [];
+    this.commissionGender = null;
     this.newCallGroups = [];
     this.modelGroups = [];
     this.openMega = null;
@@ -252,7 +255,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
       return;
     }
     this.megaRequests.add(this.manageCallService.managerCalls(50).subscribe(calls => this.managerCalls = calls || []));
-    this.megaRequests.add(this.manageCallService.commissionCalls().subscribe(calls => this.commissionCalls = calls || []));
+    this.megaRequests.add(this.manageCallService.commissionCalls().subscribe(calls => {
+      this.commissionCalls = calls || [];
+      // video sulla parità di genere: per chi è in almeno una commissione, se previsto dalla configurazione
+      if (this.commissionCalls.length) {
+        this.megaRequests.add(this.manageCallService.commissionGender()
+          .subscribe(config => this.commissionGender = config, () => this.commissionGender = null));
+      }
+    }));
     this.megaRequests.add(forkJoin([this.cacheService.cache(), this.manageCallService.enableTypes()])
       .subscribe(([cache, enabled]: [any, string[]]) => {
         this.buildNewCallGroups(cache && cache.jsonlistCallType, enabled);
@@ -285,7 +295,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   get hasCommissionGender(): boolean {
-    return this.commissionCalls.some(call => call.id === 'commission-gender');
+    return (!!this.commissionGender?.enabled && this.commissionOnlyCalls.length > 0) ||
+      this.commissionCalls.some(call => call.id === 'commission-gender');
   }
 
   /** Divide un elenco in colonne per il MegaMenu. */

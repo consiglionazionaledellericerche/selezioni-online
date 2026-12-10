@@ -1,3 +1,4 @@
+import {inject, provideAppInitializer} from '@angular/core';
 import { NazioneSelectComponent } from '../shared/ui/territori/nazione-select.component';
 import { ComuneSelectComponent } from '../shared/ui/territori/comune-select.component';
 import { ItDropdownModule, ItPopoverDirective, ItTooltipDirective } from 'design-angular-kit';
@@ -66,6 +67,8 @@ export enum ServiceReg {
   ],
   providers: [
     AuthService,
+    // prima di avviare le rotte: il token può arrivare da un'altra scheda aperta (sessionStorage è per scheda)
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
     UserService,
     AuthGuard,
     ApplicationService, {provide: ServiceReg.APPLICATION, useExisting: ApplicationService},

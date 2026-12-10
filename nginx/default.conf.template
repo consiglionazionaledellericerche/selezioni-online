@@ -1,0 +1,42 @@
+server {
+
+  listen 80;
+
+  sendfile on;
+
+  default_type application/octet-stream;
+
+
+  gzip on;
+  gzip_http_version 1.1;
+  gzip_disable      "MSIE [1-6]\.";
+  gzip_min_length   256;
+  gzip_vary         on;
+  gzip_proxied      expired no-cache no-store private auth;
+  gzip_types        text/plain text/css application/json application/javascript application/x-javascript text/xml application/xml application/xml+rss text/javascript;
+  gzip_comp_level   9;
+
+
+  root /usr/share/nginx/html;
+
+
+  # Intestazioni di sicurezza. Vanno nella location: un add_header nella location annulla quelli del server.
+  # ${API_ORIGIN} e ${OIDC_ORIGIN} vengono da API_URL e OIDC_AUTHORITY all'avvio del container (vedi Dockerfile).
+  # La Content-Security-Policy è in modalità Report-Only: le violazioni compaiono nella console del browser senza
+  # bloccare nulla. Verificato che non ce ne siano, si cambia il nome dell'intestazione in Content-Security-Policy.
+  location / {
+    root   /usr/share/nginx/html;
+    index  index.html;
+    expires -1;
+    add_header Pragma "no-cache";
+    add_header Cache-Control "no-store, no-cache, must-revalidate, post-check=0, pre-check=0";
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ${API_ORIGIN} ${OIDC_ORIGIN}; frame-src 'self' blob: ${API_ORIGIN} ${OIDC_ORIGIN} https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${API_ORIGIN} ${OIDC_ORIGIN}; frame-ancestors 'none'" always;
+    try_files $uri $uri/ /index.html =404;
+  }
+
+}

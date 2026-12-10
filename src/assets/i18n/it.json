@@ -552,7 +552,7 @@
       "all_calls": "Cerca tra tutti i bandi",
       "commission": "Commissioni",
       "commission_info": "I bandi per i quali fai parte della commissione: apri il bando per consultare le domande dei candidati.",
-      "commission_gender": "Composizione per genere delle commissioni"
+      "commission_gender": "Video sulla parità di genere", "commission_gender_todo": "Da guardare", "commission_gender_done": "Visto"
     },
     "search_subtitle": "Ricerca avanzata dei bandi per codice, stato, tipologia, scadenza, Gazzetta Ufficiale e contenuto.",
     "date_from": "Dal",
@@ -788,7 +788,7 @@
       "enable": "Abilita",
       "disable": "Disabilita",
       "confirm_delete": "Eliminare il componente della commissione?",
-      "video_missing": "Il componente non ha ancora visto il video sulla parità di genere. Abilitarlo comunque?",
+      "video_missing": "L'autorizzazione relativa alla parità di genere non è stata ancora fornita, si desidera continuare?", "video": "Video parità di genere", "video_done": "Visto", "video_todo": "Da vedere", "video_done_info": "Ha visto il video sulla parità di genere", "video_missing_info": "Non ha ancora visto il video sulla parità di genere",
       "gender_summary": "Presidente e componenti: {{m}} uomini, {{f}} donne.",
       "gender_unbalanced": "Ciascun genere dovrebbe essere rappresentato da almeno un terzo dei componenti.",
       "ruoli": {
@@ -835,6 +835,7 @@
       "frontoffice": "Avvisi e FAQ"
     },
     "registry": {
+      "video": {"done": "Video visto", "missing": "Video da vedere", "done_info": "Ha visto il video sulla parità di genere", "missing_info": "Non ha ancora visto il video sulla parità di genere: non può essere abilitato come commissario"},
       "info": "Commissari e responsabili del procedimento (RdP) di tutti i bandi, con i dati dell'utenza. Scorri per caricarne altri; apri una riga per vedere i bandi in cui la persona è stata commissario o RdP.",
       "tab": {
         "commissioners": "Commissari",

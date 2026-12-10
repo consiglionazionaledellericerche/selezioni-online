@@ -15,10 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Selezioni CNR">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <script>
-    // il pulsante "Installa l'app" della pagina Notifiche usa l'evento del browser, che arriva presto
-    window.addEventListener('beforeinstallprompt', function (event) { event.preventDefault(); window.__installPrompt = event; });
-  </script>
+  <script src="assets/install-prompt.js"></script>
 </head>
 <body>
 <app-root>

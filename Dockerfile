@@ -21,8 +21,9 @@ RUN npx ng build --configuration production --output-hashing=all
 
 FROM nginx:1.27-alpine
 
-## Copy our default nginx config
-COPY nginx/default.conf /etc/nginx/conf.d/
+## nginx config: template completed at startup with the backend and SSO origins (Content-Security-Policy)
+COPY nginx/default.conf.template /etc/nginx/default.conf.template
+RUN rm -f /etc/nginx/conf.d/default.conf
 
 ## Remove default nginx website
 RUN rm -rf /usr/share/nginx/html/*
@@ -31,4 +32,5 @@ RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /ng-app/dist /usr/share/nginx/html
 
 # When the container starts, replace the env.js with values from environment variables
-CMD ["/bin/sh",  "-c",  "envsubst < /usr/share/nginx/html/assets/env.template.js > /usr/share/nginx/html/assets/env.js && exec nginx -g 'daemon off;'"]
+# and complete the nginx config with the origins (scheme://host[:port]) of API_URL and OIDC_AUTHORITY
+CMD ["/bin/sh",  "-c",  "envsubst < /usr/share/nginx/html/assets/env.template.js > /usr/share/nginx/html/assets/env.js && export API_ORIGIN=$(echo \"$API_URL\" | sed -E 's#^(https?://[^/]+).*#\\1#') OIDC_ORIGIN=$(echo \"$OIDC_AUTHORITY\" | sed -E 's#^(https?://[^/]+).*#\\1#') && envsubst '$API_ORIGIN $OIDC_ORIGIN' < /etc/nginx/default.conf.template > /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]

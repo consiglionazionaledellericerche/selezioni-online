@@ -390,14 +390,22 @@ export class ManageCallService {
     return this.post(this.callPath(callId) + '/commission', properties);
   }
 
+  /**
+   * Id del componente nel percorso, senza la versione (";1.0"): il firewall di Spring rifiuta ";" e "%3B" negli
+   * indirizzi e la richiesta fallisce senza risposta (status 0). Il repository restituisce l'ultima versione.
+   */
+  private static memberPath(memberId: string): string {
+    return encodeURIComponent(String(memberId || '').split(';')[0]);
+  }
+
   updateCommissionMember(callId: string, memberId: string, properties: any): Observable<any> {
     return this.request(apiBase => this.httpClient.put(
-      apiBase + this.callPath(callId) + '/commission/' + encodeURIComponent(memberId), properties));
+      apiBase + this.callPath(callId) + '/commission/' + ManageCallService.memberPath(memberId), properties));
   }
 
   deleteCommissionMember(callId: string, memberId: string): Observable<any> {
     return this.request(apiBase => this.httpClient.delete(
-      apiBase + this.callPath(callId) + '/commission/' + encodeURIComponent(memberId)));
+      apiBase + this.callPath(callId) + '/commission/' + ManageCallService.memberPath(memberId)));
   }
 
   /**
@@ -407,7 +415,7 @@ export class ManageCallService {
       Observable<{enabled: boolean, videoGenderMissing?: boolean}> {
     return this.configService.getApiBase().pipe(
       switchMap(apiBase => this.httpClient.post<any>(
-        apiBase + this.callPath(callId) + '/commission/' + encodeURIComponent(memberId) + '/enabled', null,
+        apiBase + this.callPath(callId) + '/commission/' + ManageCallService.memberPath(memberId) + '/enabled', null,
         {params: new HttpParams().set('enabled', String(enabled)).set('force', String(force))})),
       catchError((error: HttpErrorResponse) => error.status === 409 && error.error ? of(error.error) : this.handleError(error))
     );

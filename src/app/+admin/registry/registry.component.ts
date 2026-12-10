@@ -84,6 +84,17 @@ interface TabState {
               <span *ngIf="person.account?.disabilitata" class="badge badge-outline-danger small">{{ 'admin.registry.account_disabled' | translate }}</span>
               <span *ngIf="person.qualifica" class="small text-secondary">{{ person.qualifica }}</span>
             </span>
+            <!-- video sulla parità di genere: stato in una colonna fissa, prima del conteggio -->
+            <span class="video flex-shrink-0 text-end" *ngIf="tab === 'commissioners' && videoGender">
+              <span *ngIf="person.account && !person.account.notFound && person.account.videoGender"
+                    class="badge video-done" [title]="'admin.registry.video.done_info' | translate">
+                <svg class="icon icon-xs me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-check"></use></svg>{{ 'admin.registry.video.done' | translate }}
+              </span>
+              <span *ngIf="person.account && !person.account.notFound && !person.account.videoGender"
+                    class="badge video-missing" [title]="'admin.registry.video.missing_info' | translate">
+                <svg class="icon icon-xs me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-video"></use></svg>{{ 'admin.registry.video.missing' | translate }}
+              </span>
+            </span>
             <!-- conteggio in una colonna fissa a destra, allineato su tutte le righe -->
             <span class="count flex-shrink-0 text-end small text-secondary me-2">{{ countLabel(person) }}</span>
             </span>
@@ -165,6 +176,12 @@ interface TabState {
     .registry .accordion-button .badge { font-size: .75rem; }
     .registry .person { min-width: 0; }
     .registry .min-w-0 { min-width: 0; }
+    .registry .video { width: 9rem; }
+    .registry .video .badge { font-size: .75rem; font-weight: 600; display: inline-flex; align-items: center; }
+    .registry .video-done { background: #e3f4ea; color: #00663d; }
+    .registry .video-done .icon { fill: #00663d; }
+    .registry .video-missing { background: #fff1d6; color: #8a5300; }
+    .registry .video-missing .icon { fill: #8a5300; }
     .registry .count { width: 7.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .account dt, .account dd { margin-bottom: .35rem; }
     .sentinel { height: 1px; }
@@ -178,6 +195,8 @@ export class RegistryComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly accountFields = ['cognome', 'nome', 'matricola', 'codiceFiscale', 'email', 'emailEsterna', 'telefono', 'tipo'];
   public tab: RegistryTab = 'commissioners';
   public filters: { [tab: string]: string } = { commissioners: '', rdp: '' };
+  /** Visione del video sulla parità di genere prevista (dal server). */
+  public videoGender = false;
   /** Estrazione Excel dei commissari: in corso la richiesta; email a cui arriverà il link (null finché non avviata). */
   public exporting: { [tab: string]: boolean } = { commissioners: false, rdp: false };
   public exportEmail: { [tab: string]: string } = { commissioners: null, rdp: null };
@@ -280,6 +299,9 @@ export class RegistryComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
       this.merge(state, page);
+      if (tab === 'commissioners') {
+        this.videoGender = !!page.videoGender;
+      }
       state.loading = false;
       // se la sentinella è ancora visibile (pagina corta) si continua a caricare
       setTimeout(() => {

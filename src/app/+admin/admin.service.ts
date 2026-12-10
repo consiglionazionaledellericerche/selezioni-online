@@ -60,6 +60,8 @@ export interface RegistryAccount {
   disabilitata?: boolean;
   /** L'utente non esiste (più). */
   notFound?: boolean;
+  /** Video sulla parità di genere visto. */
+  videoGender?: boolean;
 }
 
 /** Bando di una persona dell'anagrafica; ruolo solo per i commissari. */
@@ -82,6 +84,8 @@ export interface RegistryPage {
   hasMore: boolean;
   /** Commissari: incarichi trovati in tutto (-1 se il repository non lo indica); RdP: persone trovate. */
   total?: number;
+  /** Commissari: la visione del video sulla parità di genere è prevista. */
+  videoGender?: boolean;
 }
 
 export type CacheName = 'bulkinfo' | 'application' | 'call' | 'jasper' | 'sedi' | 'labels' | 'types' | 'all';

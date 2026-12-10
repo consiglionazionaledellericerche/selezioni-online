@@ -24,21 +24,112 @@ export class AuthService {
   public userModified = new Subject<User>();
 
 
+  /**
+   * Il token (con il ticket di sessione) sta in sessionStorage e non in localStorage: sparisce alla chiusura del
+   * browser. Le altre schede dello stesso browser lo ricevono con un BroadcastChannel, così aprire un link in una
+   * nuova scheda non chiede di rientrare.
+   */
+  private static readonly TOKEN_KEY = 'token';
+  private static readonly CHANNEL = 'selezioni-online-auth';
+  private static readonly RESTORE_TIMEOUT = 300;
+
   // Stored Token
   private token: Token;
+  private readonly channel: BroadcastChannel | null =
+    typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(AuthService.CHANNEL) : null;
+  private tokenReceived: (() => void) | null = null;
 
   constructor(private router: Router,
               private httpClient: HttpClient,
               private menuService: MenuService,
               private apiMessageService: ApiMessageService,
-              private configService: ConfigService) {}
+              private configService: ConfigService) {
+    AuthService.migrateLegacyToken();
+    if (this.channel) {
+      this.channel.onmessage = (event: MessageEvent) => this.onChannelMessage(event.data);
+    }
+  }
+
+  /** Token salvato dalle versioni precedenti in localStorage: passa in sessionStorage e viene tolto da lì. */
+  private static migrateLegacyToken(): void {
+    try {
+      const legacy = localStorage.getItem(AuthService.TOKEN_KEY);
+      if (legacy) {
+        if (!sessionStorage.getItem(AuthService.TOKEN_KEY)) {
+          sessionStorage.setItem(AuthService.TOKEN_KEY, legacy);
+        }
+        localStorage.removeItem(AuthService.TOKEN_KEY);
+      }
+    } catch (e) {
+      // storage non disponibile (navigazione privata con restrizioni): si resta col token in memoria
+    }
+  }
+
+  private onChannelMessage(data: any): void {
+    switch (data?.type) {
+      case 'request':
+        // un'altra scheda appena aperta chiede il token
+        if (this.getToken()) {
+          this.channel.postMessage({type: 'token', token: this.token});
+        }
+        break;
+      case 'token':
+        if (!this.getToken() && data.token) {
+          this.storeToken(data.token);
+          if (this.tokenReceived) {
+            this.tokenReceived();
+          }
+        }
+        break;
+      case 'logout':
+        this.storeToken(null);
+        break;
+    }
+  }
+
+  /**
+   * All'avvio dell'applicazione: se questa scheda non ha il token lo chiede alle altre schede aperte e aspetta
+   * la risposta per poco tempo, prima che le guardie decidano se mandare alla pagina di accesso.
+   */
+  public restoreSession(): Promise<void> {
+    if (this.getToken() || !this.channel) {
+      return Promise.resolve();
+    }
+    return new Promise<void>(resolve => {
+      const done = () => {
+        this.tokenReceived = null;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(done, AuthService.RESTORE_TIMEOUT);
+      this.tokenReceived = done;
+      this.channel.postMessage({type: 'request'});
+    });
+  }
+
+  private storeToken(token: Token) {
+    this.token = token;
+    try {
+      if (this.token == null) {
+        sessionStorage.removeItem(AuthService.TOKEN_KEY);
+      } else {
+        sessionStorage.setItem(AuthService.TOKEN_KEY, JSON.stringify(this.token));
+      }
+    } catch (e) {
+      // storage non disponibile: il token resta in memoria
+    }
+  }
 
   private setToken(token: Token) {
-    this.token = token;
-    if (this.token == null) {
-      localStorage.removeItem('token');
-    } else {
-      localStorage.setItem('token', JSON.stringify(this.token));
+    const wasLogged = !!this.token;
+    this.storeToken(token);
+    if (this.channel) {
+      if (token) {
+        this.channel.postMessage({type: 'token', token});
+      } else if (wasLogged) {
+        // uscita o sessione scaduta: anche le altre schede dimenticano il token
+        this.channel.postMessage({type: 'logout'});
+      }
     }
   }
 
@@ -56,7 +147,11 @@ export class AuthService {
     if (this.token) {
       return this.token;
     }
-    this.token = JSON.parse(localStorage.getItem('token'));
+    try {
+      this.token = JSON.parse(sessionStorage.getItem(AuthService.TOKEN_KEY));
+    } catch (e) {
+      this.token = null;
+    }
     if (this.token) {
       return this.token;
     }

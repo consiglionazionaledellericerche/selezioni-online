@@ -356,7 +356,7 @@
       "all_calls": "Search all calls",
       "commission": "Commissions",
       "commission_info": "The calls whose commission you belong to: open a call to see the candidates' applications.",
-      "commission_gender": "Commissions gender composition"
+      "commission_gender": "Gender equality video", "commission_gender_todo": "To watch", "commission_gender_done": "Watched"
     },
     "search_subtitle": "Advanced call search by code, status, type, deadline, Official Gazette and content.",
     "date_from": "From",
@@ -592,7 +592,7 @@
       "enable": "Enable",
       "disable": "Disable",
       "confirm_delete": "Delete the commission member?",
-      "video_missing": "The member has not yet watched the gender equality video. Enable anyway?",
+      "video_missing": "The gender equality clearance has not yet been provided, do you want to continue?", "video": "Gender equality video", "video_done": "Watched", "video_todo": "To watch", "video_done_info": "Has watched the gender equality video", "video_missing_info": "Has not watched the gender equality video yet",
       "gender_summary": "Chair and members: {{m}} men, {{f}} women.",
       "gender_unbalanced": "Each gender should make up at least one third of the members.",
       "ruoli": {
@@ -639,6 +639,7 @@
       "frontoffice": "Notices and FAQ"
     },
     "registry": {
+      "video": {"done": "Video watched", "missing": "Video to watch", "done_info": "Has watched the gender equality video", "missing_info": "Has not watched the gender equality video yet: cannot be enabled as commissioner"},
       "info": "Commission members and procedure managers (RdP) of all calls, with their account details. Scroll to load more; open a row to see the calls in which the person was a commission member or RdP.",
       "tab": {
         "commissioners": "Commission members",

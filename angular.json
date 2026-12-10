@@ -78,7 +78,9 @@
               "quill-delta",
               "lodash.clonedeep",
               "lodash.isequal",
-              "eventemitter3"
+              "eventemitter3",
+              "@peertube/embed-api",
+              "jschannel"
             ]
           },
           "configurations": {
@@ -95,6 +97,14 @@
                 }
               ],
               "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

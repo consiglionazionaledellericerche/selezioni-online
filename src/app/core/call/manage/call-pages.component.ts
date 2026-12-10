@@ -1,3 +1,4 @@
+import { PeerTubePlayer } from '@peertube/embed-api';
 import { Component, Directive, OnDestroy, OnInit, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CommissionSuggestionsService } from './commission-suggestions.service';
@@ -521,6 +522,7 @@ export class CallPermissionsComponent extends CallPageBase {
               <th translate>call_manage.commission.sesso</th>
               <th translate>call_manage.commission.username</th>
               <th translate>call_manage.commission.stato</th>
+              <th *ngIf="result.videoGender" translate>call_manage.commission.video</th>
               <th></th>
             </tr>
           </thead>
@@ -537,6 +539,16 @@ export class CallPermissionsComponent extends CallPageBase {
                 <span *ngIf="member.abilitato" class="badge bg-success" translate>call_manage.commission.enabled</span>
                 <span *ngIf="!member.abilitato && member.abilitabile" class="badge bg-secondary" translate>call_manage.commission.disabled</span>
               </td>
+              <td *ngIf="result.videoGender">
+                <span *ngIf="member.videoGenderWatched === true" class="badge video-done"
+                      [title]="'call_manage.commission.video_done_info' | translate">
+                  <svg class="icon icon-xs me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-check"></use></svg>{{ 'call_manage.commission.video_done' | translate }}
+                </span>
+                <span *ngIf="member.videoGenderWatched === false" class="badge video-missing"
+                      [title]="'call_manage.commission.video_missing_info' | translate">
+                  <svg class="icon icon-xs me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-video"></use></svg>{{ 'call_manage.commission.video_todo' | translate }}
+                </span>
+              </td>
               <td class="text-end text-nowrap">
                 <button *ngIf="member.abilitabile && !member.abilitato" class="btn btn-link btn-sm" (click)="onEnable(member, true)" translate>call_manage.commission.enable</button>
                 <button *ngIf="member.abilitato" class="btn btn-link btn-sm" (click)="onEnable(member, false)" translate>call_manage.commission.disable</button>
@@ -548,7 +560,14 @@ export class CallPermissionsComponent extends CallPageBase {
         </table>
       </div>
     </ng-container>
-  `
+  `,
+  styles: [`
+    .video-done, .video-missing { font-size: .75rem; font-weight: 600; display: inline-flex; align-items: center; }
+    .video-done { background: #e3f4ea; color: #00663d; }
+    .video-done .icon { fill: #00663d; }
+    .video-missing { background: #fff1d6; color: #8a5300; }
+    .video-missing .icon { fill: #8a5300; }
+  `]
 })
 export class CallCommissionComponent extends CallPageBase {
   public result: CommissionResult;
@@ -632,6 +651,11 @@ export class CallCommissionComponent extends CallPageBase {
   }
 
   onEnable(member: any, enabled: boolean, force = false) {
+    // come nel vecchio frontend: abilitare chi non ha visto il video sulla parità di genere chiede conferma
+    if (enabled && !force && this.result.videoGender && member.videoGenderWatched === false) {
+      this.confirm('call_manage.commission.video_missing', () => this.onEnable(member, enabled, true));
+      return;
+    }
     this.manageCallService.enableCommissionMember(this.callId, member['cmis:objectId'], enabled, force).subscribe(result => {
       if (result.videoGenderMissing) {
         this.confirm('call_manage.commission.video_missing', () => this.onEnable(member, enabled, true));
@@ -659,7 +683,6 @@ export class CallCommissionComponent extends CallPageBase {
   }
 }
 
-declare var PeerTubePlayer: any;
 
 /**
  * Video sulla parita' di genere per i componenti delle commissioni (ex pagina commission-gender).
@@ -686,7 +709,6 @@ declare var PeerTubePlayer: any;
   `
 })
 export class CommissionGenderComponent implements OnInit, OnDestroy {
-  public static PLAYER_SCRIPT = 'https://unpkg.com/@peertube/embed-api/build/player.min.js';
   public config: {enabled: boolean, url_it: string, url_en: string, watched: boolean};
   public videoUrl: SafeResourceUrl;
   public playerError = false;
@@ -707,16 +729,8 @@ export class CommissionGenderComponent implements OnInit, OnDestroy {
   }
 
   private loadPlayer() {
-    const start = () => setTimeout(() => this.initPlayer(), 1000);
-    if (typeof PeerTubePlayer !== 'undefined') {
-      start();
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = CommissionGenderComponent.PLAYER_SCRIPT;
-    script.onload = start;
-    script.onerror = () => this.playerError = true;
-    document.head.appendChild(script);
+    // player incluso nel bundle (dipendenza npm a versione fissa), non più caricato da unpkg a runtime
+    setTimeout(() => this.initPlayer(), 1000);
   }
 
   private async initPlayer() {

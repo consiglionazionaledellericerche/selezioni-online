@@ -278,7 +278,13 @@
               </ul>
               @if (hasCommissionGender) {
                 <a class="nav-panel-footer" routerLink="/commission-gender" (click)="closeMega()">
+                  <svg class="icon icon-sm icon-primary me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-video"></use></svg>
                   {{ 'layout.mega.commission_gender' | translate }}
+                  @if (commissionGender && !commissionGender.watched) {
+                    <span class="badge bg-warning text-dark ms-2">{{ 'layout.mega.commission_gender_todo' | translate }}</span>
+                  } @else if (commissionGender?.watched) {
+                    <span class="badge bg-success ms-2">{{ 'layout.mega.commission_gender_done' | translate }}</span>
+                  }
                   <svg class="icon icon-xs icon-primary ms-1"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-arrow-right"></use></svg>
                 </a>
               }
