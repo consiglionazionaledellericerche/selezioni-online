@@ -13,7 +13,7 @@ import { Application } from '../../core/application/application.model';
           <div class="align-self-start ps-1 text-dark c-pointer" (click)="toggle()">{{'application.possesso_requisiti' | translate:{value: data.call.requisiti_link} }}</div>
           <app-control-toggle
             class="it-right-zone w-100 border-bottom-0" 
-            [innerHtml]="data.call.requisiti | safeHtml" 
+            [innerHTML]="data.call.requisiti" 
             formControlName="jconon_application:fl_possesso_requisiti">
           </app-control-toggle>
         </a>

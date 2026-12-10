@@ -17,7 +17,7 @@ import { ModalRef, ModalService } from '../../modal/modal.service';
         <h4 class="modal-title text-primary ps-1">{{modal_title}}</h4>
         <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.hide()"></button>
       </div>
-      <div class="modal-body" [innerHtml]="modal_text | safeHtml"></div>
+      <div class="modal-body" [innerHTML]="modal_text"></div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-primary" (click)="modalRef.hide()">Close</button>
       </div>
