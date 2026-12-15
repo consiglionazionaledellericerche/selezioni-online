@@ -2624,7 +2624,7 @@
   "push": {
     "menu": "App e notifiche",
     "title": "App e notifiche",
-    "subtitle": "Installa Selezioni online CNR sul tuo dispositivo e ricevi notifiche su nuovi bandi, scadenze, convocazioni e comunicazioni.",
+    "subtitle": "Installa {{app}} sul tuo dispositivo e ricevi notifiche su nuovi bandi, scadenze, convocazioni e comunicazioni.",
     "update_ready": "È disponibile una nuova versione dell'applicazione: ricarica la pagina per usarla.",
     "device": {
       "title": "Notifiche su questo dispositivo",
@@ -2665,9 +2665,9 @@
       }
     },
     "install": {
-      "banner": {"title": "Installa Selezioni online CNR", "info": "Aggiungi l'app al dispositivo: si apre come un'applicazione e può inviarti notifiche su bandi e scadenze.", "later": "Non ora"},
+      "banner": {"title": "Installa {{app}}", "info": "Aggiungi l'app al dispositivo: si apre come un'applicazione e può inviarti notifiche su bandi e scadenze.", "later": "Non ora"},
       "title": "Installa l'app",
-      "info": "Aggiungi Selezioni online CNR al tuo dispositivo per aprirla come un'app e ricevere le notifiche.",
+      "info": "Aggiungi {{app}} al tuo dispositivo per aprirla come un'app e ricevere le notifiche.",
       "button": "Installa l'app",
       "installed": "Stai usando l'app installata.",
       "ios": "Su iPhone e iPad tocca Condividi e poi \"Aggiungi alla schermata Home\".",

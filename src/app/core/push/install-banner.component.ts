@@ -15,10 +15,10 @@ import { PushNotificationsService } from './push-notifications.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (visible) {
-      <div class="install-banner shadow" role="region" [attr.aria-label]="'push.install.banner.title' | translate">
+      <div class="install-banner shadow" role="region" [attr.aria-label]="'push.install.banner.title' | translate:{ app: ('header.title' | translate) }">
         <img src="icons/icon-96x96.png" alt="" width="48" height="48" class="install-icon">
         <div class="install-text">
-          <div class="fw-semibold">{{ 'push.install.banner.title' | translate }}</div>
+          <div class="fw-semibold">{{ 'push.install.banner.title' | translate:{ app: ('header.title' | translate) } }}</div>
           <div class="small">{{ (ios ? 'push.install.ios' : 'push.install.banner.info') | translate }}</div>
         </div>
         <div class="install-actions">

@@ -17,7 +17,7 @@ import { PUSH_TOPICS, PushDevice, PushNotificationsService, PushSettings } from 
     <div class="row row-title pt-4 pb-2">
       <div class="border-bottom border-primary pb-3">
         <h1 class="h2 text-primary mb-1">{{ 'push.title' | translate }}</h1>
-        <p class="mb-0 text-secondary">{{ 'push.subtitle' | translate }}</p>
+        <p class="mb-0 text-secondary">{{ 'push.subtitle' | translate:{ app: ('header.title' | translate) } }}</p>
       </div>
     </div>
 
@@ -89,7 +89,7 @@ import { PUSH_TOPICS, PushDevice, PushNotificationsService, PushSettings } from 
           @if (service.standalone) {
             <p class="mb-0 text-success">{{ 'push.install.installed' | translate }}</p>
           } @else if (service.canInstall) {
-            <p class="text-secondary">{{ 'push.install.info' | translate }}</p>
+            <p class="text-secondary">{{ 'push.install.info' | translate:{ app: ('header.title' | translate) } }}</p>
             <button type="button" class="btn btn-primary btn-sm" (click)="install()">{{ 'push.install.button' | translate }}</button>
           } @else if (service.needsHomeScreen) {
             <p class="mb-0 text-secondary">{{ 'push.install.ios' | translate }}</p>
