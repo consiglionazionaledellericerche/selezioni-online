@@ -18,6 +18,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { User } from '../auth/model/user.model';
 import { ApiMessage, ApiMessageService, MessageType } from '../core/api-message.service';
+import { BackendStatusService } from '../core/backend-status/backend-status.service';
 import { MenuService } from '../core/header/menu.service';
 import { NavbarMenu } from '../core/header/model/navbar-menu.model';
 import { NotifyService } from './notify.service';
@@ -363,7 +364,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.router.navigateByUrl('/');
   }
 
+  private readonly backendStatus = inject(BackendStatusService);
+
   private show(message: ApiMessage): void {
+    // con il backend non raggiungibile la pagina di cortesia spiega già il problema: niente notifiche di errore
+    if (message.type === MessageType.ERROR && this.backendStatus.unavailable()) {
+      return;
+    }
     const text = this.translateService.instant(message.message || '');
     switch (message.type) {
       case MessageType.SUCCESS: this.notify.success(text); break;

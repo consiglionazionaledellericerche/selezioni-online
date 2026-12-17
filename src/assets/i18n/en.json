@@ -639,7 +639,7 @@
       "frontoffice": "Notices and FAQ"
     },
     "registry": {
-      "video": {"done": "Video watched", "missing": "Video to watch", "done_info": "Has watched the gender equality video", "missing_info": "Has not watched the gender equality video yet: cannot be enabled as commissioner"},
+      "rdp_remove": {"all": "Remove from all calls ({{value}})", "one": "Remove", "one_info": "Remove as RdP from call {{value}}", "column": "Actions", "confirm_one": "Remove <b>{{name}}</b> from the persons in charge of call <b>{{value}}</b>?", "confirm_all": "Remove <b>{{name}}</b> from the persons in charge of all their calls ({{value}})?\nThey will no longer manage those calls; they can be added again from each call's management.", "done_one": "{{name}} is no longer in charge of call {{value}}.", "done_all": "{{name}} has been removed as person in charge from {{value}} calls."}, "video": {"done": "Video watched", "missing": "Video to watch", "done_info": "Has watched the gender equality video", "missing_info": "Has not watched the gender equality video yet: cannot be enabled as commissioner"},
       "info": "Commission members and procedure managers (RdP) of all calls, with their account details. Scroll to load more; open a row to see the calls in which the person was a commission member or RdP.",
       "tab": {
         "commissioners": "Commission members",
@@ -2386,5 +2386,6 @@
     "all": "All applications",
     "sent": "Submitted",
     "draft": "Drafts"
-  }
+  },
+  "backend_unavailable": {"title": "Service temporarily unavailable", "text": "{{app}} cannot reach its services right now, probably because of maintenance or a temporary problem. No data has been changed.", "checking": "Checking…", "next": "Next automatic attempt in <strong>{{seconds}}</strong> seconds.", "retry": "Try again now", "hint": "If the problem persists, try again later or contact support."}
 }

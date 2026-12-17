@@ -25,6 +25,7 @@ import { HttpClient } from '@angular/common/http';
 import { LoadingInterceptor } from './auth/loading.interceptor';
 import { ConfigService } from './core/config.service';
 import { environment } from '../environments/environment';
+import { BackendStatusInterceptor } from './core/backend-status/backend-status.interceptor';
 
 import { AuthModule, LogLevel } from 'angular-auth-oidc-client';
 import { ServiceWorkerModule } from '@angular/service-worker';
@@ -132,6 +133,8 @@ export function oidcAuthority(value: string): string {
     provideDesignAngularKit({ translateLoader: mergedTranslateLoader }),
     { provide: LOCALE_ID, useValue: 'it-IT' },
     {provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true},
+    // backend non raggiungibile: pagina di cortesia invece di errori e pagine vuote
+    {provide: HTTP_INTERCEPTORS, useClass: BackendStatusInterceptor, multi: true},
     {provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true},
     {provide: ErrorHandler, useClass: GlobalErrorHandler},
     DynamicService

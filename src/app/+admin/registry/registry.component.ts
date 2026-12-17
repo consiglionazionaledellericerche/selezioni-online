@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ModalService } from '../../shared/modal/modal.service';
 import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.component';
 import { Helpers } from '../../common/helpers/helpers';
+import { ApiMessageService, MessageType } from '../../core/api-message.service';
 import { AdminService, RegistryCall, RegistryPage, RegistryPerson } from '../admin.service';
 
 type RegistryTab = 'commissioners' | 'rdp';
@@ -127,6 +128,13 @@ interface TabState {
               <div *ngIf="!detail.loading && !detail.error && !detail.calls.length" class="small text-secondary">
                 {{ 'admin.registry.no_calls' | translate }}
               </div>
+              <!-- RdP: disabilitazione da tutti i bandi -->
+              <div class="d-flex justify-content-end mb-2" *ngIf="tab === 'rdp' && !detail.loading && detail.calls.length && person.username">
+                <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="removing[person.key]" (click)="confirmRemoveAll(person, detail)">
+                  <svg class="icon icon-xs icon-danger me-1" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-ban"></use></svg>
+                  {{ 'admin.registry.rdp_remove.all' | translate:{ value: detail.calls.length } }}
+                </button>
+              </div>
               <div class="table-responsive" *ngIf="!detail.loading && detail.calls.length">
                 <table class="table table-sm table-hover align-middle mb-0">
                   <thead>
@@ -136,6 +144,7 @@ interface TabState {
                       <th scope="col">{{ 'admin.registry.structure' | translate }}</th>
                       <th scope="col" class="text-nowrap">{{ 'admin.registry.deadline' | translate }}</th>
                       <th scope="col" *ngIf="tab === 'commissioners'">{{ 'admin.registry.role' | translate }}</th>
+                      <th scope="col" *ngIf="tab === 'rdp'"><span class="visually-hidden">{{ 'admin.registry.rdp_remove.column' | translate }}</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -150,6 +159,13 @@ interface TabState {
                       <td class="small text-nowrap">{{ call.dataFine | date:'dd/MM/yyyy' }}</td>
                       <td class="small text-nowrap" *ngIf="tab === 'commissioners'">
                         {{ call.ruolo ? ('call_manage.commission.ruoli.' + call.ruolo | translate) : '' }}
+                      </td>
+                      <td class="text-end text-nowrap" *ngIf="tab === 'rdp'">
+                        <button type="button" class="btn btn-link btn-sm text-danger p-0" [disabled]="removing[person.key]"
+                                (click)="confirmRemoveFromCall(person, detail, call)"
+                                [attr.aria-label]="'admin.registry.rdp_remove.one_info' | translate:{ value: call.codice }">
+                          {{ 'admin.registry.rdp_remove.one' | translate }}
+                        </button>
                       </td>
                     </tr>
                   </tbody>
@@ -212,7 +228,7 @@ export class RegistryComponent implements OnInit, AfterViewInit, OnDestroy {
   private textCache = new Map<string, string>();
 
   constructor(private adminService: AdminService, private translateService: TranslateService, private zone: NgZone,
-              private modalService: ModalService) {}
+              private modalService: ModalService, private apiMessageService: ApiMessageService) {}
 
   get state(): TabState {
     return this.states[this.tab];
@@ -255,6 +271,54 @@ export class RegistryComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.state.items.length && this.state.hasMore) {
       this.loadMore();
     }
+  }
+
+  /** Persone con una rimozione da RdP in corso. */
+  public removing: { [key: string]: boolean } = {};
+
+  /** Toglie la persona dal gruppo RdP di un solo bando, dopo conferma. */
+  confirmRemoveFromCall(person: RegistryPerson, detail: PersonDetail, call: RegistryCall): void {
+    const body = this.translateService.instant('admin.registry.rdp_remove.confirm_one',
+      { name: this.personName(person), value: call.codice });
+    const ref = this.modalService.show(ModalConfirmComponent, { initialState: { body }, class: 'modal-dialog-centered' });
+    ref.content.confirm.subscribe(() => {
+      ref.hide();
+      this.removing[person.key] = true;
+      this.adminService.registryRdpRemoveFromCall(person.username, call.id).subscribe({
+        next: () => {
+          this.removing[person.key] = false;
+          detail.calls = detail.calls.filter(c => c.id !== call.id);
+          this.apiMessageService.sendMessage(MessageType.SUCCESS,
+            this.translateService.instant('admin.registry.rdp_remove.done_one', { name: this.personName(person), value: call.codice }));
+        },
+        error: () => this.removing[person.key] = false
+      });
+    });
+  }
+
+  /** Toglie la persona dai gruppi RdP di tutti i suoi bandi, dopo conferma. */
+  confirmRemoveAll(person: RegistryPerson, detail: PersonDetail): void {
+    const body = this.translateService.instant('admin.registry.rdp_remove.confirm_all',
+      { name: this.personName(person), value: detail.calls.length });
+    const ref = this.modalService.show(ModalConfirmComponent, { initialState: { body }, class: 'modal-dialog-centered' });
+    ref.content.confirm.subscribe(() => {
+      ref.hide();
+      this.removing[person.key] = true;
+      this.adminService.registryRdpRemoveFromAll(person.username).subscribe({
+        next: result => {
+          this.removing[person.key] = false;
+          this.apiMessageService.sendMessage(MessageType.SUCCESS,
+            this.translateService.instant('admin.registry.rdp_remove.done_all', { name: this.personName(person), value: result?.removed || 0 }));
+          // la persona non è più RdP: si ricarica l'elenco
+          this.reset('rdp');
+        },
+        error: () => this.removing[person.key] = false
+      });
+    });
+  }
+
+  private personName(person: RegistryPerson): string {
+    return [person.cognome, person.nome].filter(Boolean).join(' ') || person.username;
   }
 
   /** Chiede conferma prima di avviare l'estrazione Excel della scheda (commissari o RdP). */

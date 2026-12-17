@@ -282,6 +282,18 @@ export class AdminService {
       apiBase + AdminService.REGISTRY + '/rdp/calls', {params: this.params({username})}));
   }
 
+  /** Toglie la persona dal gruppo RdP di un bando. */
+  registryRdpRemoveFromCall(username: string, callId: string): Observable<{ removed: number }> {
+    return this.call(apiBase => this.httpClient.delete<{ removed: number }>(
+      apiBase + AdminService.REGISTRY + '/rdp/calls', {params: this.params({username, callId})}));
+  }
+
+  /** Toglie la persona dai gruppi RdP di tutti i bandi. */
+  registryRdpRemoveFromAll(username: string): Observable<{ removed: number }> {
+    return this.call(apiBase => this.httpClient.delete<{ removed: number }>(
+      apiBase + AdminService.REGISTRY + '/rdp', {params: this.params({username})}));
+  }
+
   private get<T = any>(path: string, params?: HttpParams): Observable<T> {
     return this.call(apiBase => this.httpClient.get<T>(apiBase + AdminService.URL + path, {params}));
   }

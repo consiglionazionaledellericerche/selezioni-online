@@ -835,7 +835,7 @@
       "frontoffice": "Avvisi e FAQ"
     },
     "registry": {
-      "video": {"done": "Video visto", "missing": "Video da vedere", "done_info": "Ha visto il video sulla parità di genere", "missing_info": "Non ha ancora visto il video sulla parità di genere: non può essere abilitato come commissario"},
+      "rdp_remove": {"all": "Rimuovi da tutti i bandi ({{value}})", "one": "Rimuovi", "one_info": "Rimuovi come RdP dal bando {{value}}", "column": "Azioni", "confirm_one": "Togliere <b>{{name}}</b> dai responsabili del procedimento del bando <b>{{value}}</b>?", "confirm_all": "Togliere <b>{{name}}</b> dai responsabili del procedimento di tutti i suoi bandi ({{value}})?\nNon potrà più gestire quei bandi; si può aggiungere di nuovo dalla gestione del singolo bando.", "done_one": "{{name}} non è più RdP del bando {{value}}.", "done_all": "{{name}} è stato tolto dai responsabili del procedimento di {{value}} bandi."}, "video": {"done": "Video visto", "missing": "Video da vedere", "done_info": "Ha visto il video sulla parità di genere", "missing_info": "Non ha ancora visto il video sulla parità di genere: non può essere abilitato come commissario"},
       "info": "Commissari e responsabili del procedimento (RdP) di tutti i bandi, con i dati dell'utenza. Scorri per caricarne altri; apri una riga per vedere i bandi in cui la persona è stata commissario o RdP.",
       "tab": {
         "commissioners": "Commissari",
@@ -2831,5 +2831,6 @@
     "all": "Tutte le domande",
     "sent": "Inviate",
     "draft": "In bozza"
-  }
+  },
+  "backend_unavailable": {"title": "Servizio momentaneamente non disponibile", "text": "{{app}} in questo momento non riesce a collegarsi ai propri servizi, probabilmente per un intervento di manutenzione o un problema temporaneo. I dati non sono stati modificati.", "checking": "Verifica in corso…", "next": "Nuovo tentativo automatico tra <strong>{{seconds}}</strong> secondi.", "retry": "Riprova ora", "hint": "Se il problema continua, riprova più tardi o contatta l'assistenza."}
 }
