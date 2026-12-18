@@ -130,7 +130,7 @@ export class MultiSelectComponent implements OnChanges {
   filtered(): MultiSelectOption[] {
     const term = this.filter.trim().toLowerCase();
     return (this.options || []).filter(o => !term ||
-      String(this.translate.instant(o.label || '')).toLowerCase().includes(term) || o.value.toLowerCase().includes(term));
+      String(o.label ? this.translate.instant(o.label) : '').toLowerCase().includes(term) || o.value.toLowerCase().includes(term));
   }
 
   toggle(): void {

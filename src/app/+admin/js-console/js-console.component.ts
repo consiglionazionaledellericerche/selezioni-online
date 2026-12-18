@@ -20,7 +20,7 @@ interface ConsoleLine {
     <div class="alert alert-warning small" translate>admin.jsConsole.warning</div>
     <div class="form-group mb-2">
       <label for="js-command" class="active" translate>admin.jsConsole.command</label>
-      <textarea id="js-command" class="form-control font-monospace editor" rows="10" spellcheck="false"
+      <textarea id="js-command" noCharCount class="form-control font-monospace editor" rows="10" spellcheck="false"
         [(ngModel)]="command" (keydown)="onKeyDown($event)"></textarea>
       <small class="text-muted" translate>admin.jsConsole.shortcut</small>
     </div>

@@ -39,6 +39,8 @@ interface GenericField {
    * etichetta a sinistra e campo stretto a destra.
    */
   horizontal?: boolean;
+  /** Numero massimo di caratteri (vincolo LENGTH del modello, riportato dal bulkinfo in jsonvalidator.maxlength). */
+  maxlength?: number;
 }
 
 /**
@@ -106,7 +108,7 @@ export const GENERIC_FIELDS_TEMPLATE = `
               </div>
               <div *ngSwitchCase="'textarea'" class="form-group mb-0">
                 <label [for]="id(field)" class="rich-label textarea-label"><span [innerHTML]="labelOf(field.label)"></span><span *ngIf="field.required"> *</span></label>
-                <textarea [id]="id(field)" class="form-control" rows="3" [formControlName]="field.property"></textarea>
+                <textarea [id]="id(field)" class="form-control" rows="3" appAutosize [charCountMax]="field.maxlength" [formControlName]="field.property"></textarea>
               </div>
               <div *ngSwitchCase="'date'" class="form-group mb-0">
                 <app-control-datepicker [inline]="true" [time]="!!field.time" [label]="fieldLabel(field)"
@@ -143,7 +145,7 @@ export const GENERIC_FIELDS_TEMPLATE = `
               </div>
               <div *ngSwitchCase="'textarea'" class="form-group mb-0">
                 <label [for]="id(field)" class="rich-label textarea-label"><span [innerHTML]="labelOf(field.label)"></span><span *ngIf="field.required"> *</span></label>
-                <textarea [id]="id(field)" class="form-control" rows="3" [formControlName]="field.property"></textarea>
+                <textarea [id]="id(field)" class="form-control" rows="3" appAutosize [charCountMax]="field.maxlength" [formControlName]="field.property"></textarea>
               </div>
               <div *ngSwitchCase="'date'" class="form-group mb-0">
                 <app-control-datepicker [inline]="true" [time]="!!field.time" [label]="fieldLabel(field)"
@@ -184,7 +186,7 @@ export const GENERIC_FIELDS_TEMPLATE = `
               </div>
               <div *ngSwitchCase="'textarea'" class="form-group mb-0">
                 <label [for]="id(field)" class="rich-label textarea-label"><span [innerHTML]="labelOf(field.label)"></span><span *ngIf="field.required"> *</span></label>
-                <textarea [id]="id(field)" class="form-control" rows="3" [formControlName]="field.property"></textarea>
+                <textarea [id]="id(field)" class="form-control" rows="3" appAutosize [charCountMax]="field.maxlength" [formControlName]="field.property"></textarea>
               </div>
               <div *ngSwitchCase="'date'" class="form-group mb-0">
                 <app-control-datepicker [inline]="true" [time]="!!field.time" [label]="fieldLabel(field)"
@@ -676,10 +678,20 @@ export class JcononAspectGenericComponent extends DynamicComponent<Application> 
       } else if (Array.isArray(value)) {
         value = value[0];
       }
+      // limite di lunghezza del modello: senza, il backend rifiuta il salvataggio ("String length ... not in range")
+      const maxlength = (kind === 'text' || kind === 'textarea') &&
+        Number(validator.maxlength || validator.maxLength || def.maxlength || def.maxLength) || undefined;
       if (!this.form.contains(property)) {
         const control = new FormControl(kind === 'date' && value ? new Date(value) : value);
+        const validators = [];
         if (required) {
-          control.setValidators(kind === 'toggle' && !yesNo ? Validators.requiredTrue : Validators.required);
+          validators.push(kind === 'toggle' && !yesNo ? Validators.requiredTrue : Validators.required);
+        }
+        if (maxlength) {
+          validators.push(Validators.maxLength(maxlength));
+        }
+        if (validators.length) {
+          control.setValidators(validators);
         }
         this.form.addControl(property, control);
       }
@@ -707,7 +719,7 @@ export class JcononAspectGenericComponent extends DynamicComponent<Application> 
       const horizontal = /\bspan\d+\b/.test(String(def.labelClass || ''));
       this.fields.push({ name, property, showWhen,
         label: this.commonLabel(property) || def.label || this.jsonLabel(def) || this.knownLabel(property) || property,
-        kind, options, required, time, protocollo, yesNo, horizontal });
+        kind, options, required, time, protocollo, yesNo, horizontal, maxlength });
     });
     this.applyVisibility();
     // aggiorna la visibilità dei campi dipendenti quando cambia il campo da cui dipendono

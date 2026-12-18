@@ -371,7 +371,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (message.type === MessageType.ERROR && this.backendStatus.unavailable()) {
       return;
     }
-    const text = this.translateService.instant(message.message || '');
+    const text = message.message ? this.translateService.instant(message.message) : '';
     switch (message.type) {
       case MessageType.SUCCESS: this.notify.success(text); break;
       case MessageType.ERROR: this.notify.error(text); break;

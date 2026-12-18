@@ -34,6 +34,8 @@ import {FormCommonTag} from './form-common-tag';
               [showValidation]="showValidation">
 
         <textarea class="form-control border-bottom border-dark"
+             appAutosize
+             [charCountMax]="maxlength"
              rows="{{ rows }}"
              #input
              (input)="change($event.target.value)"
@@ -53,6 +55,9 @@ export class FormTemplateTextAreaComponent extends FormCommonTag implements Cont
   @Input() nullIfEmpty = false;
 
   @ViewChild('input', {static: true}) input: ElementRef;
+
+  /** Limite di caratteri mostrato nel conteggio sotto l'area di testo. */
+  @Input() maxlength: number;
 
   /**
    * Self permette di poter innestare form controls... ci assicuriamo

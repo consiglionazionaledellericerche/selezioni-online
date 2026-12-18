@@ -159,7 +159,7 @@ interface ScoreRow {
                   <option *ngFor="let esito of esiti" [value]="esito">{{ esito }} - {{ 'application_operations.esito.' + esito | translate }}</option>
                 </select>
               </td>
-              <td><textarea rows="1" class="form-control form-control-sm note-input" [(ngModel)]="row.values[NOTE]" (input)="autoGrow($any($event.target))"
+              <td><textarea noCharCount rows="1" class="form-control form-control-sm note-input" [(ngModel)]="row.values[NOTE]" (input)="autoGrow($any($event.target))"
                             [attr.aria-label]="'call_scores.notes' | translate"></textarea></td>
               <td>
                 <div class="d-flex gap-1">

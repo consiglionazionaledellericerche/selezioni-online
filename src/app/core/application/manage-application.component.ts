@@ -276,8 +276,13 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
         } else
         this.service.loadApplication(call.objectId, queryParams['applicationId']||'', this.user.userName).subscribe((application) => {
           application.call = call;
+          // sezione salvata oltre quelle del bando (domanda copiata da un bando con più sezioni, o bando
+          // riconfigurato): si riparte dalla prima, così il candidato ripercorre le sezioni del nuovo bando
+          if ((application.last_section_completed || 0) > this.affix.length) {
+            application.last_section_completed = 0;
+          }
           this.setEntity(application);
-          this.affixCompleted = this.entity.last_section_completed || 0;
+          this.affixCompleted = Math.min(this.entity.last_section_completed || 0, this.affix.length - 1);
           if (call.objectTypeId == 'F:jconon_call_employees:folder' && this.user.userName !== application.user) {
             this.userService.getUser(application.user).subscribe((user: User) => {
               this.user = user;
@@ -519,10 +524,11 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
         if (invalidControl) {
           invalidControl.focus();
         } else if (invalidFormControl) {
-          var inv = invalidFormControl.querySelector('input, textarea')[0];
-          if (inv) {
-            inv.focus();
-          }
+          // il campo stesso o il primo input al suo interno (radio Sì/No, componenti dei tag)
+          const inv = (invalidFormControl.matches('input, textarea, select')
+            ? invalidFormControl
+            : invalidFormControl.querySelector('input, textarea, select')) as HTMLElement;
+          inv?.focus();
         }
       }      
     });
@@ -554,7 +560,11 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
 
   /** Righe di un'etichetta personalizzata (testo o HTML), divise dopo gli a capo, i <br> e la fine dei blocchi. */
   private labelLines(key: string): string[] {
-    const label = this.translateService.instant(key || '');
+    // sezione non ancora disponibile (indice oltre l'elenco): instant('') lancerebbe un'eccezione
+    if (!key) {
+      return [];
+    }
+    const label = this.translateService.instant(key);
     if (!label || label === key) {
       return [];
     }
@@ -580,7 +590,10 @@ export class ManageApplicationComponent extends CommonEditComponent<Application>
 
   /** Nome della sezione nella scheda, senza il prefisso "Sezione I - " (il numero è già nel cerchio). */
   public tabLabel(key: string): string {
-    const label = this.translateService.instant(key || '') || key;
+    if (!key) {
+      return '';
+    }
+    const label = this.translateService.instant(key) || key;
     // le etichette personalizzate possono contenere HTML e un testo introduttivo dopo il titolo
     // (righe, <br> o blocchi successivi): nella scheda solo il testo della prima riga
     const firstLine = this.labelLines(key).map(line => Helpers.stripHtml(line)).find(line => !!line) ||

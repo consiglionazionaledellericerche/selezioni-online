@@ -22,7 +22,7 @@
         <h2 class="filters-title">{{ 'layout.call' | translate }}</h2>
         <div class="form-group mb-3">
           <label for="s-code" class="active">{{ 'call.search.code' | translate }}</label>
-          <input id="s-code" type="search" class="form-control" formControlName="callCode">
+          <input id="s-code" #callCodeInput type="search" class="form-control" formControlName="callCode">
         </div>
         <app-segmented class="d-block mb-4" [options]="callStates" formControlName="filterType"></app-segmented>
         <div class="select-wrapper mb-4">

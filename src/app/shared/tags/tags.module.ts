@@ -32,6 +32,8 @@ import {FormLayoutComponent} from './forms/form-layout.component';
 import {FormTemplateTextComponent} from './forms/form-template-text.component';
 import {FormTemplateToggleComponent} from './forms/form-template-toggle.component';
 import {FormTemplateTextAreaComponent} from './forms/form-template-textarea.component';
+import {TextareaAutosizeDirective} from './forms/textarea-autosize.directive';
+import {TextareaCharCountDirective} from './forms/textarea-char-count.directive';
 import {FormTemplateDatepickerComponent} from './forms/form-template-datepicker.component';
 import {FormTemplateCKEditorComponent} from './forms/form-template-ckeditor.component';
 
@@ -152,6 +154,8 @@ import { ConfigService } from '../../core/config.service';
         AttachmentListComponent,
     ],
     imports: [
+        TextareaAutosizeDirective,
+        TextareaCharCountDirective,
         PtaCallsComponent,
         ItDropdownModule,
         ItPopoverDirective,
@@ -173,6 +177,8 @@ import { ConfigService } from '../../core/config.service';
         TranslateModule,
     ],
     exports: [
+        TextareaAutosizeDirective,
+        TextareaCharCountDirective,
         ItDropdownModule,
         ItPopoverDirective,
         ItTooltipDirective,

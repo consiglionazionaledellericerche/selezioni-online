@@ -147,6 +147,7 @@
   "shown_to": "alla",
   "occurrences": "occorrenze",
   "search": "Cerca...",
+  "textarea": { "characters": "caratteri" },
   "previous": "Indietro",
   "next": "Avanti",
   "name": "Nome",
@@ -1163,10 +1164,16 @@
     "copy_dialog": {
       "title": "Copia domanda",
       "info": "La domanda del bando <strong>{{codice}}</strong> verrà copiata, con i relativi allegati, nel bando selezionato.",
-      "filter": "Filtra per codice o sede",
+      "filter": "Cerca per codice o sede",
       "empty": "Nessun bando attivo dello stesso tipo disponibile.",
-      "confirm": "Copia nel bando selezionato",
-      "success": "Domanda copiata"
+      "confirm": "Copia domanda",
+      "success": "Domanda copiata",
+      "from": "da {{codice}}",
+      "attachments": "Gli allegati vengono copiati con la domanda",
+      "destination": "Destinazione:",
+      "sort": "Scadenza",
+      "sort_asc": "Ordina per scadenza, prima le più vicine",
+      "sort_desc": "Ordina per scadenza, prima le più lontane"
     },
     "status": {
       "temporary": "Provvisorie",

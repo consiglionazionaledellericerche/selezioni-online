@@ -13,7 +13,7 @@ import {FormCommonTag} from './form-common-tag';
      `
     <div [ngClass]="divToggleClass">
       <label *ngIf="label" [ngClass]="labelClass" (click)="yesNo ? cycleAnswer() : toggle()" [innerHTML]="label | translate"></label>
-      <div *ngIf="innerHtml" class="text-dark c-pointer" (click)="yesNo ? cycleAnswer() : toggle()" [innerHtml]="innerHtml"></div>
+      <div *ngIf="htmlText" class="text-dark c-pointer" (click)="yesNo ? cycleAnswer() : toggle()" [innerHTML]="htmlText"></div>
       <!-- risposta obbligatoria Sì/No (legacy ui.radio): "No" è una risposta valida, l'assenza di risposta no -->
       <div *ngIf="yesNo" class="yes-no ms-3 flex-shrink-0" role="radiogroup" [attr.aria-label]="label | translate">
         <div class="yes-no-options" [class.is-invalid]="isInvalid()">
@@ -69,7 +69,8 @@ export class FormTemplateToggleComponent extends FormCommonTag implements Contro
 
   @Input() formControlName = ''; 
 
-  @Input() innerHtml;
+  /** Testo HTML (sanificato da Angular) accanto al toggle. Non chiamarlo innerHtml: [innerHTML] sull'host sostituirebbe il componente. */
+  @Input() htmlText: string;
 
   @Input() nullIfEmpty = false;
 

@@ -118,6 +118,7 @@
   "shown_to": "to",
   "occurrences": "occurrences",
   "search": "Find",
+  "textarea": { "characters": "characters" },
   "previous": "Back",
   "next": "Forward",
   "name": "Name",
@@ -1500,10 +1501,16 @@
     "copy_dialog": {
       "title": "Copy application",
       "info": "The application for call <strong>{{codice}}</strong> will be copied, with its attachments, into the selected call.",
-      "filter": "Filter by code or office",
+      "filter": "Search by code or office",
       "empty": "No active call of the same type available.",
-      "confirm": "Copy into the selected call",
-      "success": "Application copied"
+      "confirm": "Copy application",
+      "success": "Application copied",
+      "from": "from {{codice}}",
+      "attachments": "Attachments are copied with the application",
+      "destination": "Destination:",
+      "sort": "Deadline",
+      "sort_asc": "Sort by deadline, soonest first",
+      "sort_desc": "Sort by deadline, latest first"
     }
   },
   "button": {

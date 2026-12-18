@@ -512,7 +512,7 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
 
   /** Nome della sezione nella scheda, senza il prefisso "Sezione I - " (il numero è già nel cerchio). */
   public tabLabel(key: string): string {
-    const label = this.translateService.instant(key || '') || key;
+    const label = (key ? this.translateService.instant(key) : '') || key || '';
     const text = String(label)
       .replace(/^\s*(sezione|section)\s+[ivxlcdm\d]+\s*[-–:.]\s*/i, '')
       .replace(/^\s*(sezione|section)\s+/i, '');

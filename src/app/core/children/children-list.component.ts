@@ -65,6 +65,8 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
                     {{ item.laureaIstituto }}<ng-container *ngIf="item.laureaData"> · {{ item.laureaData | date:'dd/MM/yyyy' }}</ng-container>
                   </ng-container>
                 </div>
+                <!-- scheda senza file: inizio della descrizione dell'attività -->
+                <div *ngIf="noFile && item.schedaTesto?.() as testo" class="doc-scheda-text" [title]="testo">{{ testo }}</div>
               </ng-template>
               <div class="doc-type">
                 {{ item.objectTypeId | translate }}<ng-container *ngIf="item.title && item.title !== item.name"> · {{ item.title }}</ng-container>
@@ -128,6 +130,8 @@ import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.co
   styles: [`
     .doc-item { list-style: none; border-bottom: 1px solid #e3e8ee; }
     .doc-item:last-child { border-bottom: 0; }
+    .doc-scheda-text { margin-top: .25rem; font-size: .85rem; color: #455b71; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden; max-width: 60rem; }
     .doc-file { display: flex; gap: .9rem; align-items: flex-start; min-width: 0; }
     .doc-icon { flex-shrink: 0; width: 2.25rem; height: 2.25rem; margin-top: .1rem; }
     .doc-text { min-width: 0; }
@@ -165,6 +169,12 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
   @Input() showDescription = false;
   /** Documenti del PTA: mostra codice, descrizione e periodo. */
   @Input() pta = false;
+
+  /**
+   * Tipologie senza file (schede anonime: esperienze, dottorati...): come nel legacy (requiresFile/showFile false)
+   * non si mostra né si carica un file; il titolo e le informazioni vengono dai dati della scheda.
+   */
+  @Input() noFile = false;
   private static readonly FILTER_KEYS = ['name', 'title', 'description', 'content', 'codice', 'ptaDescrizione', 'order', 'direction'];
   /** Se true l'elenco mostra tutti i documenti in un'unica pagina (senza paginazione). */
   @Input() loadAll = false;
@@ -247,7 +257,7 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
 
   /** Documento con contenuto (file); senza, è un documento con il solo link esterno. */
   hasContent(item: Attachment): boolean {
-    return Number((item as any).contentStreamLength) > 0;
+    return !this.noFile && Number((item as any).contentStreamLength) > 0;
   }
 
   /** Link esterno del documento (proprietà "...:link"), letto una volta dai metadati completi. */
@@ -304,7 +314,9 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
   public onEdit(cmisObject: Document) {
     const initialState = {
       entity: cmisObject,
-      typeId: cmisObject.objectTypeId
+      typeId: cmisObject.objectTypeId,
+      // tipologie senza file: nessun campo per caricarlo anche in modifica
+      upload: !this.noFile
     };
 
     this.bsModalRef = this.modalService.show(ManageDocumentComponent, Object.assign({initialState}, { animated: true, class: 'modal-lg' }));
@@ -370,6 +382,7 @@ export class ChildrenListComponent extends CommonListComponent<Attachment> imple
 
   /** Icona del formato del file. */
   icon(item: Attachment): string {
+    if (this.noFile) { return 'it-card'; }
     const mime = this.mime(item);
     if (this.signed(item)) { return 'it-file-signed'; }
     if (mime.includes('pdf')) { return 'it-file-pdf'; }

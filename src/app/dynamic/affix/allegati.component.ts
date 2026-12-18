@@ -83,7 +83,7 @@ import { ActivatedRoute } from '@angular/router';
                 {{ 'pagopa.info' | translate }}
                 <span *ngIf="pagopa.numeroAvviso"> {{ 'pagopa.notice_number' | translate }} <strong>{{ pagopa.numeroAvviso }}</strong>.</span>
               </div>
-              <children-list #childrenlist [show_date]="true" [parentId]="data.objectId" [typeId]="attachment"></children-list>
+              <children-list #childrenlist [show_date]="true" [parentId]="data.objectId" [typeId]="attachment" [noFile]="!upload"></children-list>
               <!-- anteprima: documenti "caricati" solo nel browser, non salvati -->
               <ul *ngIf="previewDocs[attachment]?.length" class="list-group list-group-flush mx-3 mb-3">
                 <li *ngFor="let doc of previewDocs[attachment]; let i = index" class="list-group-item d-flex align-items-center gap-2 px-0">

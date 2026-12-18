@@ -43,6 +43,15 @@ export class Attachment extends Document {
   public laureaIstituto: string = undefined;
   @JsonProperty('jconon_scheda_anonima:data_laurea', null, true)
   public laureaData: any = undefined;
+  @JsonProperty('jconon_scheda_anonima:common_contratto_descrizione_attivita', null, true)
+  public schedaDescrizione: string = undefined;
+  @JsonProperty('jconon_scheda_anonima:dottorato_di_ricerca_descrizione_attivita', null, true)
+  public dottoratoDescrizione: string = undefined;
+
+  /** Descrizione dell'attività della scheda anonima (esperienza o dottorato). */
+  public schedaTesto(): string {
+    return this.schedaDescrizione || this.dottoratoDescrizione || undefined;
+  }
 
   /** Titolo della scheda anonima ricavato dai suoi dati (ente, dottorato, laurea); undefined per gli altri documenti. */
   public schedaTitle(): string {

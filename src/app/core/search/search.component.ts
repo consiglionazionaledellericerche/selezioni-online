@@ -5,7 +5,7 @@ import { AuthService } from '../../auth/auth.service';
 import { ModalService } from '../../shared/modal/modal.service';
 import { ManageCallService } from '../call/manage-call.service';
 import { ExportCallsComponent } from '../call/shared/export-calls.component';
-import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, ElementRef, ViewChild } from '@angular/core';
 import { CacheService} from '../cache.service';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, NavigationEnd } from '@angular/router';
@@ -32,6 +32,15 @@ export class SearchComponent implements OnInit, OnDestroy{
 
   
   cache: any = {};
+
+  /** Campo "codice del bando": riceve il focus quando si apre la pagina di ricerca. */
+  @ViewChild('callCodeInput') set callCodeInput(input: ElementRef<HTMLInputElement>) {
+    if (input && !this.callCodeFocused) {
+      this.callCodeFocused = true;
+      setTimeout(() => input.nativeElement.focus({ preventScroll: true }));
+    }
+  }
+  private callCodeFocused = false;
 
   public filterFormSearch: FormGroup;
   public callCode: String;
