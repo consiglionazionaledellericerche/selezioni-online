@@ -85,7 +85,14 @@ export interface MultiSelectOption {
     .ms-chip.ms-dragging { opacity: .45; }
     .ms-chip.ms-drag-over { box-shadow: -3px 0 0 0 var(--app-primary); }
     .ms-chip:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 1px; }
-    .ms-chip .chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* altezza e interlinea fisse di Bootstrap Italia + overflow: hidden tagliavano i discendenti (g, p, q, _):
+       chip in flex centrato verticalmente, etichetta con interlinea che contiene i discendenti, X allineata al testo */
+    .ms-chip { display: inline-flex; align-items: center; height: 26px; padding-top: 0; padding-bottom: 0; }
+    .ms-chip .chip-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      height: auto; line-height: 20px; margin: 0; padding: 0; transform: none; }
+    .ms-chip button { display: inline-flex; align-items: center; justify-content: center; height: 20px; margin: 0 0 0 .35rem; padding: 0;
+      line-height: 1; transform: none; }
+    .ms-chip button .icon { display: block; margin: 0; }
     .ms-empty { color: #5d7083; font-size: .95rem; padding-top: .2rem; }
     .ms-toggle { flex-shrink: 0; white-space: nowrap; }
     .ms-panel { position: absolute; left: 0; right: 0; z-index: 30; background: #fff; border: 1px solid #d9dadb; border-radius: 4px; margin-top: .25rem; }
