@@ -286,10 +286,10 @@ export class JcononAffixCallScoreComponent extends DynamicComponent<Call> {
       <ul class="list-group mb-3" *ngIf="members">
         <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let member of members">
           <span>
-            <i class="fa fa-fw" [ngClass]="member.attr?.type === 'GROUP' ? 'fa-users' : 'fa-user'"></i>
+            <app-authority-icon [group]="member.attr?.type === 'GROUP'" iconClass="icon-sm icon-primary me-1"></app-authority-icon>
             {{member.attr?.displayName}} <small class="text-muted">{{member.attr?.shortName}}</small>
           </span>
-          <button *ngIf="canEdit" class="btn btn-link btn-sm text-danger" (click)="remove(member)" translate>delete</button>
+          <button *ngIf="canRemove(member)" class="btn btn-link btn-sm text-danger" (click)="remove(member)" translate>delete</button>
         </li>
         <li *ngIf="members.length === 0" class="list-group-item text-muted" translate>no_item</li>
       </ul>
@@ -321,7 +321,8 @@ export class JcononAffixCallAccountableComponent extends DynamicComponent<Call> 
 
   ngOnInit(): void {
     super.ngOnInit();
-    this.canEdit = ManageCallService.isConcorsi(this.authService.getUser());
+    // come nel backend: CONCORSI, il creatore del bando e i gestori della tipologia (borse di studio, tempi determinati PNRR)
+    this.canEdit = ManageCallService.canManageRdp(this.authService.getUser(), this.data);
     this.load();
   }
 
@@ -340,6 +341,17 @@ export class JcononAffixCallAccountableComponent extends DynamicComponent<Call> 
       this.authority = '';
       this.load();
     });
+  }
+
+  /** Il gruppo GESTORI_BORSE_DI_STUDIO lo tolgono solo CONCORSI e i membri del gruppo stesso (come nel backend). */
+  canRemove(member: any): boolean {
+    if (!this.canEdit) {
+      return false;
+    }
+    const authority = member.attr?.authorityId || member.attr?.shortName;
+    const user = this.authService.getUser();
+    return authority !== 'GROUP_GESTORI_BORSE_DI_STUDIO' || ManageCallService.isConcorsi(user) ||
+      ManageCallService.isMemberOf(user, 'GROUP_GESTORI_BORSE_DI_STUDIO');
   }
 
   remove(member: any) {

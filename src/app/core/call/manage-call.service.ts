@@ -93,6 +93,22 @@ export class ManageCallService {
     return ManageCallService.isAdmin(user) || ManageCallService.isMemberOf(user, GROUP_CONCORSI);
   }
 
+  /** Chi può aggiungere e togliere RdP: CONCORSI, creatore del bando, gestori di borse di studio e tempi determinati PNRR. */
+  static canManageRdp(user: any, call: Call): boolean {
+    if (ManageCallService.isConcorsi(user)) {
+      return true;
+    }
+    if (!user || !call) {
+      return false;
+    }
+    if (call.createdBy && call.createdBy === user.userName) {
+      return true;
+    }
+    const type = call.objectTypeId;
+    return (type === 'F:jconon_call_bstd:folder' && ManageCallService.isMemberOf(user, 'GROUP_GESTORI_BORSE_DI_STUDIO')) ||
+      (type === 'F:jconon_call_tdet_pnrr:folder' && ManageCallService.isMemberOf(user, 'GROUP_GESTORI_TDET_PNRR'));
+  }
+
   static isManager(user: any, call: Call): boolean {
     return ManageCallService.isConcorsi(user) || (call && ManageCallService.isMemberOf(user, call.rdp));
   }

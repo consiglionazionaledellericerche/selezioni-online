@@ -23,7 +23,8 @@ interface AdminLink {
         <ng-container *ngFor="let link of links">
           <li class="nav-item" *ngIf="link.visible">
             <a class="nav-link" [routerLink]="[link.path]" routerLinkActive="active">
-              <svg class="icon icon-sm me-1"><use [attr.href]="'/assets/bootstrap-italia/svg/sprites.svg#' + link.icon"></use></svg>
+              <app-authority-icon *ngIf="link.icon === 'group'" [group]="true" iconClass="icon-sm me-1"></app-authority-icon>
+              <svg *ngIf="link.icon !== 'group'" class="icon icon-sm me-1"><use [attr.href]="'/assets/bootstrap-italia/svg/sprites.svg#' + link.icon"></use></svg>
               {{link.label | translate}}
             </a>
           </li>
@@ -36,7 +37,7 @@ interface AdminLink {
 export class AdminSectionComponent implements OnInit {
 
   public links: AdminLink[] = [
-    { path: 'groups', label: 'admin.menu.groups', icon: 'it-pa', rbac: 'groups' },
+    { path: 'groups', label: 'admin.menu.groups', icon: 'group', rbac: 'groups' },
     { path: 'gestori', label: 'admin.menu.gestori', icon: 'it-key', rbac: 'gestori' },
     { path: 'commissari-rdp', label: 'admin.menu.registry', icon: 'it-user', rbac: 'applications-user' },
     { path: 'users', label: 'admin.menu.users', icon: 'it-user', rbac: 'gestione-utenti' },

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthorityIconComponent } from './authority-icon.component';
 import { AutocompleteComponent } from './autocomplete.component';
 
 /**
@@ -11,7 +12,7 @@ import { AutocompleteComponent } from './autocomplete.component';
 @Component({
   selector: 'app-authority-picker',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, AutocompleteComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, AutocompleteComponent, AuthorityIconComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AuthorityPickerComponent), multi: true }],
   template: `
     <div class="authority-picker">
@@ -24,7 +25,7 @@ import { AutocompleteComponent } from './autocomplete.component';
           </button>
           <button type="button" class="kind-option" [class.active]="kind === 'groups'" role="radio" [attr.aria-checked]="kind === 'groups'"
                   (click)="setKind('groups')">
-            <svg class="icon icon-xs" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-pa"></use></svg>
+            <app-authority-icon [group]="true" iconClass="icon-xs"></app-authority-icon>
             {{ 'authority.group' | translate }}
           </button>
         </div>
@@ -41,7 +42,7 @@ import { AutocompleteComponent } from './autocomplete.component';
     .authority-kind { display: inline-flex; gap: .25rem; padding: .2rem; margin-bottom: 1.6rem; border-radius: 6px; background: #eef1f4; }
     .kind-option { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .8rem; border: 0; border-radius: 4px;
       background: transparent; font-size: .85rem; font-weight: 600; color: #5d7083; }
-    .kind-option .icon { fill: currentColor; }
+    .kind-option ::ng-deep .icon { fill: currentColor; }
     .kind-option.active { background: #fff; color: var(--app-primary); box-shadow: 0 1px 3px rgba(23, 50, 77, .15); }
   `]
 })
@@ -69,7 +70,13 @@ export class AuthorityPickerComponent implements ControlValueAccessor {
     this.kind = this.mode === 'groups' ? 'groups' : 'users';
   }
 
-  public display = (item: any) => ({ title: item.title || item.id, subtitle: item.subtitle });
+  /** Icona come nei pulsanti Utente / Gruppo: persona per gli utenti, edificio per i gruppi. */
+  public display = (item: any) => ({
+    title: item.title || item.id,
+    subtitle: item.subtitle,
+    icon: (item.kind === 'group' || item.kind === 'GROUP' || String(item.id || '').startsWith('GROUP_') || this.kind === 'groups')
+      ? 'group' : 'user'
+  });
 
   path(): string {
     return '/openapi/v1/user/authorities?type=' + this.kind;

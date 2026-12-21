@@ -2,6 +2,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Ou
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthorityIconComponent } from './authority-icon.component';
 import { Subject, Subscription, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
 import { ConfigService } from '../../core/config.service';
@@ -10,6 +11,8 @@ export interface AutocompleteItem {
   id: string;
   title: string;
   subtitle?: string;
+  /** Icona dello sprite di Bootstrap Italia mostrata accanto al suggerimento (es. 'it-user'). */
+  icon?: string;
 }
 
 /**
@@ -21,7 +24,7 @@ export interface AutocompleteItem {
 @Component({
   selector: 'app-autocomplete',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, AuthorityIconComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AutocompleteComponent), multi: true }],
   template: `
     <div class="form-group mb-0 position-relative">
@@ -54,6 +57,15 @@ export interface AutocompleteItem {
           @for (item of items; track item.id; let i = $index) {
             <li role="option" [attr.aria-selected]="i === active">
               <a href="javascript:void(0)" [class.focus--mouse]="i === active" (mousedown)="$event.preventDefault()" (click)="choose(item)">
+                @if (item.icon) {
+                  <span class="autocomplete-item-icon" aria-hidden="true">
+                    @if (item.icon === 'group' || item.icon === 'user') {
+                      <app-authority-icon [group]="item.icon === 'group'" iconClass="icon-sm"></app-authority-icon>
+                    } @else {
+                      <svg class="icon icon-sm"><use [attr.href]="'/bootstrap-italia/dist/svg/sprites.svg#' + item.icon"></use></svg>
+                    }
+                  </span>
+                }
                 <span class="autocomplete-list-text">
                   <span>{{ item.title }}</span>
                   @if (item.subtitle) { <em>{{ item.subtitle }}</em> }
@@ -70,6 +82,11 @@ export interface AutocompleteItem {
     .clear-btn { position: absolute; right: 2.25rem; bottom: .7rem; }
     .autocomplete-list { position: absolute; left: 0; right: 0; z-index: 20; max-height: 18rem; overflow: auto; }
     .autocomplete-list em { display: block; font-size: .85rem; font-style: normal; color: #5d7083; }
+    .autocomplete-list a:has(.autocomplete-item-icon) { display: flex; align-items: center; gap: .75rem; }
+    .autocomplete-item-icon { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #e6f0fa; }
+    /* Bootstrap Italia dà alle icone della lista margin-right: 16px, che le spostava fuori centro nel cerchio */
+    .autocomplete-list a .autocomplete-item-icon ::ng-deep .icon { margin: 0; fill: var(--app-primary, #0066cc); display: block; }
   `],
 })
 export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
@@ -81,7 +98,7 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
   /** Proprietà di ogni elemento usata come valore del controllo. */
   @Input() resultId = 'id';
   /** Converte un elemento della risposta in titolo/sottotitolo da mostrare. */
-  @Input() display: (item: any) => { title: string, subtitle?: string } = item => ({ title: String(item[this.resultId]) });
+  @Input() display: (item: any) => { title: string, subtitle?: string, icon?: string } = item => ({ title: String(item[this.resultId]) });
   @Input() placeholder = '';
   @Input() label: string;
   @Input() minLength = 2;
