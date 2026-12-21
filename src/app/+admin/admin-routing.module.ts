@@ -10,6 +10,7 @@ import { CacheComponent } from './cache/cache.component';
 import { ViewsComponent } from './views/views.component';
 import { JsConsoleComponent } from './js-console/js-console.component';
 import { RegistryComponent } from './registry/registry.component';
+import { CallTemplatesAdminComponent } from './call-templates/call-templates-admin.component';
 
 /**
  * Gli id in data.rbac sono quelli gia' configurati in rbac.get.json per le pagine legacy.
@@ -27,7 +28,8 @@ const adminRoutes: Routes = [
       { path: 'frontoffice', component: FrontOfficeAdminComponent, canActivate: [AdminGuard] },
       { path: 'js-console', component: JsConsoleComponent, canActivate: [AdminGuard], data: { rbac: 'jsConsole' } },
       // amministratori e gruppo CONCORSI: id RBAC applications-user (stessi gruppi); il backend ripete il controllo
-      { path: 'commissari-rdp', component: RegistryComponent, canActivate: [AdminGuard], data: { rbac: 'applications-user' } }
+      { path: 'commissari-rdp', component: RegistryComponent, canActivate: [AdminGuard], data: { rbac: 'applications-user' } },
+      { path: 'modelli-bando', component: CallTemplatesAdminComponent, canActivate: [AdminGuard], data: { rbac: 'applications-user' } }
     ]
   }
 ];

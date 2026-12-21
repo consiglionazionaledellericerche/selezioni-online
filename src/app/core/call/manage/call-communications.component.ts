@@ -356,7 +356,8 @@ import {
     .state-tile:hover { background: #f0f6fc; }
     .state-tile.active { background: var(--app-primary-light); border-color: var(--app-primary); box-shadow: 0 0 0 1px var(--app-primary) inset; }
     .state-tile.state-FIRMATO { border-left-color: var(--app-primary); }
-    .state-tile.state-SPEDITO, .state-tile.state-CONSEGNATO, .state-tile.state-RICEVUTO { border-left-color: #008758; }
+    .state-tile.state-SPEDITO { border-left-color: var(--bs-warning, #a66300); }
+    .state-tile.state-CONSEGNATO, .state-tile.state-RICEVUTO { border-left-color: #008758; }
     .state-count { font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: #17324d; }
     .state-label { font-size: .875rem; color: #5d7083; }
     .native-check { position: static !important; opacity: 1 !important; left: auto !important; width: 1.15rem; height: 1.15rem;
@@ -669,7 +670,7 @@ export class CallCommunicationsComponent implements OnInit {
   }
 
   stateClass(state: string): string {
-    return { GENERATO: 'bg-secondary', FIRMATO: 'bg-primary', SPEDITO: 'bg-success', CONSEGNATO: 'bg-success', RICEVUTO: 'bg-success' }[state] || 'bg-secondary';
+    return { GENERATO: 'bg-secondary', FIRMATO: 'bg-primary', SPEDITO: 'bg-warning text-white', CONSEGNATO: 'bg-success', RICEVUTO: 'bg-success' }[state] || 'bg-secondary';
   }
 
   toggleDoc(id: string): void {

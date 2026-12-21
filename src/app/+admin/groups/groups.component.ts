@@ -274,9 +274,11 @@ export class GroupsComponent implements OnInit {
   load() {
     this.children = undefined;
     this.members = null;
+    // la zona dei gestori filtra solo la radice: dentro un gruppo i membri (utenti) non sono nella zona
+    // AUTH.EXT.gestori e il filtro li nasconderebbe, lasciando visibili solo i sottogruppi
     this.adminService.groupChildren(
       this.current ? this.current.fullName : undefined,
-      this.gestori ? GroupsComponent.ZONE_GESTORI : undefined
+      this.gestori && !this.current ? GroupsComponent.ZONE_GESTORI : undefined
     ).subscribe(children => {
       this.children = (children || []).sort((a, b) =>
         (a.attr.type === b.attr.type ? 0 : a.attr.type === 'GROUP' ? -1 : 1) ||

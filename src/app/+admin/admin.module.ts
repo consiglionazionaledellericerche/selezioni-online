@@ -1,5 +1,6 @@
 import { ContentLinksDirective } from '../core/frontoffice/content-links.directive';
 import { AuthorityPickerComponent } from '../shared/ui/authority-picker.component';
+import { AutocompleteComponent } from '../shared/ui/autocomplete.component';
 import { FrontOfficeAdminComponent } from './frontoffice/frontoffice-admin.component';
 import { NazioneSelectComponent } from '../shared/ui/territori/nazione-select.component';
 import { NgModule } from '@angular/core';
@@ -21,6 +22,7 @@ import { CacheComponent } from './cache/cache.component';
 import { ViewsComponent } from './views/views.component';
 import { JsConsoleComponent } from './js-console/js-console.component';
 import { RegistryComponent } from './registry/registry.component';
+import { CallTemplatesAdminComponent } from './call-templates/call-templates-admin.component';
 
 /**
  * Modulo di amministrazione, caricato solo quando serve (route /admin).
@@ -36,11 +38,13 @@ import { RegistryComponent } from './registry/registry.component';
     CacheComponent,
     ViewsComponent,
     JsConsoleComponent,
-    RegistryComponent
+    RegistryComponent,
+    CallTemplatesAdminComponent
   ],
   imports: [
     NazioneSelectComponent,
     AuthorityPickerComponent,
+    AutocompleteComponent,
     ContentLinksDirective,
     FormsModule,
     ReactiveFormsModule,

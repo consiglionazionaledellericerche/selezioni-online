@@ -40,12 +40,8 @@
           </select>
         </div>
         <div class="form-group col-md-6">
-          <label for="hd-call" class="active" translate>helpdesk.form.call</label>
-          <select id="hd-call" class="form-select" formControlName="callId">
-            <option value=""></option>
-            <option *ngFor="let call of calls" [value]="call.getObjectId()">{{call.codice}}{{call.sede ? ' - ' + call.sede : ''}}</option>
-          </select>
-          <small *ngIf="loadingCalls" class="text-muted" translate>helpdesk.form.loadingCalls</small>
+          <app-autocomplete label="helpdesk.form.call" [path]="callService.getSelect2Mapping()" resultName="items" resultId="cmis:objectId"
+            [display]="callDisplay" [params]="callParams" [placeholder]="'layout.search_call'" formControlName="callId"></app-autocomplete>
         </div>
       </div>
 

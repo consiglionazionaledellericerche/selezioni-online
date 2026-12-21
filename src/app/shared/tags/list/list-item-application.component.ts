@@ -36,10 +36,10 @@ interface ApplicationAction {
           <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <!-- tipologia del bando, come nell'elenco dei bandi -->
             <span *ngIf="item.call?.objectTypeId" class="badge rounded-pill call-type">{{ callType() }}</span>
-            <span class="badge rounded-pill" [ngClass]="item.isProvvisoria() ? 'bg-warning text-dark' : 'bg-success'">
+            <span class="badge rounded-pill" [ngClass]="item.isProvvisoria() ? 'bg-warning text-white' : 'bg-success'">
               {{ 'application.state.' + item.stato_domanda | translate }}
             </span>
-            <span *ngIf="showEsclusione()" class="badge rounded-pill" [ngClass]="item.isSospesa() ? 'bg-warning text-dark' : 'bg-danger'">
+            <span *ngIf="showEsclusione()" class="badge rounded-pill" [ngClass]="item.isSospesa() ? 'bg-warning text-white' : 'bg-danger'">
               {{ 'application.esclusione.' + item.esclusione_rinuncia | translate }}
             </span>
           </div>

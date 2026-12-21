@@ -3,6 +3,7 @@ import { ItUploadDragDropComponent } from 'design-angular-kit';
 import { ItDropdownModule, ItPopoverDirective, ItTooltipDirective } from 'design-angular-kit';
 import { AccordionComponent, AccordionGroupComponent } from '../shared/ui/accordion.component';
 import {NgModule} from '@angular/core';
+import { AutocompleteComponent } from '../shared/ui/autocomplete.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {SharedModule} from '../shared/shared.module';
 import {TagsModule} from '../shared/tags/tags.module';
@@ -39,6 +40,7 @@ import { ConfigService } from '../core/config.service';
         ItTooltipDirective,
         AccordionComponent,
         AccordionGroupComponent,
+        AutocompleteComponent,
     FormsModule,
     ReactiveFormsModule,
 

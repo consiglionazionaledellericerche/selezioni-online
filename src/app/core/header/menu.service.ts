@@ -57,6 +57,7 @@ export class MenuService {
       adminMenuItems.push(new MenuItem('menu.users', undefined, '/admin/users', 'menu.users', 'GET', 'gestione-utenti'));
       // amministratori e gruppo CONCORSI (id RBAC applications-user)
       adminMenuItems.push(new MenuItem('menu.registry', undefined, '/admin/commissari-rdp', 'menu.registry', 'GET', 'applications-user'));
+      adminMenuItems.push(new MenuItem('menu.callTemplates', undefined, '/admin/modelli-bando', 'menu.callTemplates', 'GET', 'applications-user'));
       // atti concorsuali di tutti i bandi: amministratori e gruppo CONCORSI (stesso id RBAC della voce precedente)
       adminMenuItems.push(new MenuItem('menu.attiConcorsuali', undefined, '/atti-concorsuali', 'menu.attiConcorsuali', 'GET', 'applications-user'));
       adminMenuItems.push(new MenuItem('menu.rbac', undefined, '/admin/rbac', 'menu.rbac', 'GET', 'rbac-admin'));

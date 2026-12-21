@@ -503,6 +503,13 @@
       "button": "Copy call",
       "info": "You are creating a new call from a copy: enter the code and save. Custom labels will be copied on the first save."
     },
+    "template": {
+      "choose": "Where do you want to start? Pick a template to reuse its settings, or create the call from scratch.",
+      "empty": "Empty call",
+      "empty_description": "Fill in every section from scratch.",
+      "updated": "Updated on",
+      "info": "You are creating a new call from the template \"{{title}}\": enter code, dates and location and save. The template's custom labels will be copied on the first save."
+    },
     "child": {
       "title": "Create child call",
       "create": "Create",
@@ -627,10 +634,33 @@
     }
   },
   "admin": {
+    "call_templates": {
+      "intro": "Templates are calls kept outside the competitions folder: they are never published and receive no applications. Whoever creates a call of the same type and belongs to one of the listed groups can start from a template, which carries its settings and custom labels.",
+      "add": "Add a call to the templates",
+      "add_help": "The call is moved among the templates and unpublished: use calls prepared as templates, not running calls.",
+      "create": "Create a template from scratch",
+      "create_help": "An empty template of the chosen type is created with a temporary code; the call editor then opens to complete its settings, sections and labels.",
+      "create_submit": "Create template",
+      "created": "Template created: complete the call",
+      "call_type": "Call type",
+      "call": "Call",
+      "move": "Move to templates",
+      "moved": "Call moved to the templates",
+      "saved": "Template updated",
+      "empty": "There are no call templates.",
+      "edit": "Name, description and groups",
+      "edit_call": "Edit the call",
+      "title": "Template name",
+      "description": "Description",
+      "groups": "Groups that see the template",
+      "groups_help": "The template is offered, when creating a call of the same type, to members of these groups (as well as administrators and the CONCORSI group).",
+      "confirm_delete": "Permanently delete the template \"{{title}}\"?"
+    },
     "title": "Administration",
     "menu": {
       "groups": "Groups",
       "registry": "Commissioners and RdP",
+      "callTemplates": "Call templates",
       "gestori": "Office managers",
       "users": "Users",
       "rbac": "Permissions (RBAC)",
@@ -796,6 +826,7 @@
   "menu": {
     "admin": "Administration",
     "registry": "Commissioners and RdP",
+    "callTemplates": "Call templates",
     "attiConcorsuali": "Competition records",
     "groups": "Groups",
     "gestori": "Office managers",

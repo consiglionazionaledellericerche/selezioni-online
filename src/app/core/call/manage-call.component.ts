@@ -21,6 +21,7 @@ import { of as observableOf, Observable, Subscription } from 'rxjs';
 import { ModalConfirmComponent } from '../../shared/tags/wizard/modal-confirm.component';
 import { UserService } from '../../auth/edit/user.service';
 import { ManageCallService } from './manage-call.service';
+import { CallTemplate, CallTemplateService } from './call-template.service';
 import { CreateChildCallComponent } from './manage/create-child-call.component';
 import { ExportApplicationsComponent } from './shared/export-applications.component';
 
@@ -33,10 +34,42 @@ import { ExportApplicationsComponent } from './shared/export-applications.compon
     <div *ngIf="isEntityError" class="alert alert-danger">
       <strong innerHtml="{{entityError | translate}}"></strong>
     </div>
-    <div *ngIf="isLoaded() && !isEntityError">
+    <div *ngIf="choosingTemplate" class="call-template-chooser pb-4">
+      <h1 class="h3 text-primary mt-3 mb-1">{{ callType | translate }}</h1>
+      <p class="lead mb-4" translate>call_manage.template.choose</p>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-4">
+          <button type="button" class="card card-bg template-card w-100 h-100 text-start" (click)="startEmpty()">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <svg class="icon icon-primary" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-file"></use></svg>
+                <h2 class="h5 mb-0 text-primary" translate>call_manage.template.empty</h2>
+              </div>
+              <p class="mb-0 text-secondary" translate>call_manage.template.empty_description</p>
+            </div>
+          </button>
+        </div>
+        <div class="col-md-6 col-lg-4" *ngFor="let template of templates">
+          <button type="button" class="card card-bg template-card w-100 h-100 text-start" (click)="startFromTemplate(template)">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <svg class="icon icon-primary" aria-hidden="true"><use href="/bootstrap-italia/dist/svg/sprites.svg#it-copy"></use></svg>
+                <h2 class="h5 mb-0 text-primary">{{ template.title }}</h2>
+              </div>
+              <p *ngIf="template.description" class="mb-2">{{ template.description }}</p>
+              <small *ngIf="template.lastModificationDate" class="text-secondary">
+                {{ 'call_manage.template.updated' | translate }} {{ template.lastModificationDate | date:'dd/MM/yyyy' }}
+              </small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="isLoaded() && !isEntityError && !choosingTemplate">
       <div class="pb-3" #cardCall>
         <app-call-header *ngIf="entity?.objectId" [call]="entity" page="call_manage.edit_title"></app-call-header>
-        <div *ngIf="copyFrom" class="alert alert-info py-2 mt-3" translate>call_manage.copy.info</div>
+        <div *ngIf="copyFrom && !templateTitle" class="alert alert-info py-2 mt-3" translate>call_manage.copy.info</div>
+        <div *ngIf="copyFrom && templateTitle" class="alert alert-info py-2 mt-3">{{ 'call_manage.template.info' | translate:{title: templateTitle} }}</div>
         <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pb-2 border-bottom manage-head">
           <h1 class="h3 mb-0 text-primary me-2">{{ callType | translate }}</h1>
           <span *ngIf="entity?.objectId" class="badge rounded-pill" [ngClass]="entity.pubblicato ? 'bg-success' : 'bg-secondary'">
@@ -162,7 +195,11 @@ import { ExportApplicationsComponent } from './shared/export-applications.compon
         </div>
       </div>
     </div>  
-  `
+  `,
+  styles: [`
+    .template-card { border: 1px solid #d9dadb; border-radius: 6px; transition: border-color .15s, box-shadow .15s; }
+    .template-card:hover, .template-card:focus-visible { border-color: var(--app-primary, #0066cc); box-shadow: 0 4px 16px rgba(0, 0, 0, .08); }
+  `]
 })
 export class ManageCallComponent extends CommonEditComponent<Call> implements OnInit, OnDestroy {
 
@@ -193,6 +230,11 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
   callType: string;
   objectId: string;
   copyFrom: string;
+  /** Nome del modello da cui si crea il bando (copyFrom è allora l'id del modello). */
+  templateTitle: string;
+  /** Modelli della tipologia: prima di un nuovo bando si sceglie se partire da uno di essi o da zero. */
+  templates: CallTemplate[] = [];
+  choosingTemplate = false;
   publishing = false;
   @ViewChild('affixComponent') affixComponent: ShowAffixComponent;
   @ViewChild('cardCall') cardCall: ElementRef;
@@ -212,7 +254,8 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
                      protected navigationService: NavigationService,
                      protected translateService: TranslateService,
                      private callLabelsService: CallLabelsService,
-                     protected manageCallService: ManageCallService) {
+                     protected manageCallService: ManageCallService,
+                     private callTemplateService: CallTemplateService) {
     super(service, router, route);
     this.subscription = this.apiMessageService.loadingEvent$.subscribe((loadingState: LoadingState) => {
       if (loadingState.url) {
@@ -231,6 +274,8 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
       this.callType = queryParams['call-type'];
       this.objectId = queryParams['cmis:objectId'];
       this.copyFrom = queryParams['copyFrom'];
+      this.templateTitle = queryParams['template'];
+      this.choosingTemplate = false;
       this.affix = Array(this.affixCall.length).fill(0).map((x,i)=>i);
       // ritorno dall'anteprima della domanda: si riapre la sezione da cui si era partiti
       const tab = Number(queryParams['tab']);
@@ -253,6 +298,9 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
           call.pubblicato = false;
           (call as any).rdp = undefined;
           call.commissione = undefined;
+          if (this.templateTitle) {
+            this.clearTemplateValues(call);
+          }
           this.entity = call;
           this.callType = call.objectTypeId;
           this.user = this.authService.getUser();
@@ -262,6 +310,11 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
         this.entity = new Call(); 
         this.entity.objectTypeId = this.callType;       
         this.buildCreateForm();
+        // modelli della tipologia visibili all'utente: se ce ne sono, si sceglie da dove partire
+        this.callTemplateService.list(this.callType, true).subscribe(templates => {
+          this.templates = templates || [];
+          this.choosingTemplate = this.templates.length > 0 && !this.entity?.objectId;
+        }, () => this.templates = []);
       }
     }); 
     this.cacheService.cache().subscribe((cache) => {
@@ -270,6 +323,26 @@ export class ManageCallComponent extends CommonEditComponent<Call> implements On
     super.ngOnInit();
   }
   
+  startEmpty() {
+    this.choosingTemplate = false;
+  }
+
+  startFromTemplate(template: CallTemplate) {
+    this.router.navigate(['/manage-call'], {
+      queryParams: { 'call-type': template.type, copyFrom: template.id, template: template.title }
+    });
+  }
+
+  /** Dal modello si prendono le impostazioni: date, Gazzetta e dati del modello stesso restano vuoti. */
+  private clearTemplateValues(call: Call) {
+    const c = call as any;
+    ['data_inizio_invio_domande', 'data_fine_invio_domande', 'data_inizio_invio_domande_initial',
+      'data_fine_invio_domande_initial', 'numero_gu', 'data_gu', 'data_pubblicazione_inpa'].forEach(key => c[key] = undefined);
+    if (Array.isArray(c.secondaryObjectTypeIds)) {
+      c.secondaryObjectTypeIds = c.secondaryObjectTypeIds.filter((aspect: string) => aspect !== 'P:cm:titled');
+    }
+  }
+
   /** Sezione ricreata per ripristinare i valori salvati (il form e i componenti della sezione ripartono da capo). */
   public restoring = false;
 

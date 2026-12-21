@@ -156,6 +156,7 @@
   "menu": {
     "admin": "Amministratore",
     "registry": "Commissari e RdP",
+    "callTemplates": "Modelli di bando",
     "attiConcorsuali": "Atti concorsuali",
     "groups": "Gruppi",
     "jsConsole": "Console JS",
@@ -699,6 +700,13 @@
       "button": "Copia bando",
       "info": "Stai creando un nuovo bando a partire da una copia: indica il codice e salva. Le etichette personalizzate verranno copiate al primo salvataggio."
     },
+    "template": {
+      "choose": "Da dove vuoi partire? Scegli un modello per riprenderne le impostazioni, oppure crea il bando da zero.",
+      "empty": "Bando vuoto",
+      "empty_description": "Compila tutte le sezioni da zero.",
+      "updated": "Aggiornato il",
+      "info": "Stai creando un nuovo bando dal modello \"{{title}}\": indica codice, date e sede e salva. Le etichette personalizzate del modello verranno copiate al primo salvataggio."
+    },
     "child": {
       "title": "Crea bando figlio",
       "create": "Crea",
@@ -823,10 +831,33 @@
     }
   },
   "admin": {
+    "call_templates": {
+      "intro": "I modelli sono bandi tenuti fuori dalla cartella dei concorsi: non si pubblicano e non ricevono domande. Chi crea un bando della stessa tipologia ed è in uno dei gruppi indicati può partire da un modello, che porta con sé le impostazioni e le etichette personalizzate.",
+      "add": "Aggiungi un bando ai modelli",
+      "add_help": "Il bando indicato viene spostato tra i modelli e ritirato dalla pubblicazione: usare bandi preparati come modello, non bandi in corso.",
+      "create": "Crea un modello da zero",
+      "create_help": "Viene creato un modello vuoto della tipologia scelta, con un codice provvisorio: subito dopo si apre la gestione del bando per completarne impostazioni, sezioni ed etichette.",
+      "create_submit": "Crea il modello",
+      "created": "Modello creato: completare il bando",
+      "call_type": "Tipologia del bando",
+      "call": "Bando",
+      "move": "Sposta tra i modelli",
+      "moved": "Bando spostato tra i modelli",
+      "saved": "Modello aggiornato",
+      "empty": "Non ci sono modelli di bando.",
+      "edit": "Nome, descrizione e gruppi",
+      "edit_call": "Modifica il bando",
+      "title": "Nome del modello",
+      "description": "Descrizione",
+      "groups": "Gruppi che vedono il modello",
+      "groups_help": "Il modello compare, alla creazione di un bando della stessa tipologia, a chi fa parte di questi gruppi (oltre che ad amministratori e gruppo CONCORSI).",
+      "confirm_delete": "Eliminare definitivamente il modello \"{{title}}\"?"
+    },
     "title": "Amministrazione",
     "menu": {
       "groups": "Gruppi",
       "registry": "Commissari e RdP",
+      "callTemplates": "Modelli di bando",
       "gestori": "Gestori sedi",
       "users": "Utenti",
       "rbac": "Permessi (RBAC)",

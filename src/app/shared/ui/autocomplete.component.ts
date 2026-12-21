@@ -102,6 +102,17 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
   @Input() placeholder = '';
   @Input() label: string;
   @Input() minLength = 2;
+  /** Parametri aggiuntivi della ricerca (es. { type: 'call_type' }); se cambiano, i suggerimenti vengono azzerati. */
+  @Input() set params(params: { [key: string]: string }) {
+    const changed = JSON.stringify(params || {}) !== JSON.stringify(this._params || {});
+    this._params = params;
+    if (changed) {
+      this.items = [];
+      this.open = false;
+      this.terms.next('');
+    }
+  }
+  private _params: { [key: string]: string };
   /** Elemento scelto, completo (es. per compilare altri campi con nome ed email). */
   @Output() selected = new EventEmitter<any>();
   /** Testo da mostrare per il valore iniziale (es. il codice del bando quando il valore è il suo id). */
@@ -145,7 +156,7 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
         }
       }),
       switchMap(term => term.length < this.minLength ? of([]) : this.configService.getGateway().pipe(
-        switchMap(gateway => this.http.get<any>(gateway + this.path, { params: new HttpParams().set('filter', term) })),
+        switchMap(gateway => this.http.get<any>(gateway + this.path, { params: this.httpParams(term) })),
         map(result => (result && result[this.resultName] || []).map(item => ({ id: item[this.resultId], ...this.display(item), raw: item }))),
         catchError(() => {
           this.error = true;
@@ -157,6 +168,14 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
       this.loading = false;
       this.active = -1;
     });
+  }
+
+  private httpParams(term: string): HttpParams {
+    let params = new HttpParams().set('filter', term);
+    Object.entries(this._params || {})
+      .filter(([, value]) => value !== undefined && value !== null && value !== '')
+      .forEach(([key, value]) => params = params.set(key, value));
+    return params;
   }
 
   onInput(text: string): void {

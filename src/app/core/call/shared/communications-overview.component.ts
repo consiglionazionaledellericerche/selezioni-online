@@ -154,7 +154,7 @@ export class CommunicationsOverviewComponent implements OnInit {
   }
 
   stateClass(state: string): string {
-    return { FIRMATO: 'bg-primary', SPEDITO: 'bg-success', CONSEGNATO: 'bg-success', RICEVUTO: 'bg-success' }[state] || 'bg-secondary';
+    return { FIRMATO: 'bg-primary', SPEDITO: 'bg-warning text-white', CONSEGNATO: 'bg-success', RICEVUTO: 'bg-success' }[state] || 'bg-secondary';
   }
 
   download(d: any): void {

@@ -3,7 +3,6 @@ import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators }
 import { AuthService } from '../../auth/auth.service';
 import { CacheService } from '../../core/cache.service';
 import { CallService } from '../../core/call/call.service';
-import { Call } from '../../core/call/call.model';
 import { ApiMessageService, MessageType } from '../../core/api-message.service';
 import { HelpdeskService } from './helpdesk.service';
 
@@ -17,8 +16,12 @@ export class HelpDeskComponent implements OnInit {
 
     public form: FormGroup;
     public callTypes: any[] = [];
-    public calls: Call[] = [];
-    public loadingCalls = false;
+    /** Filtro per tipologia passato all'autocompletamento dei bandi. */
+    public callParams: { [key: string]: string } = {};
+    public callDisplay = (call: any) => ({
+        title: call['jconon_call:codice'],
+        subtitle: [call['jconon_call:profilo'], call['jconon_call:sede']].filter(v => !!v).join(' — ')
+    });
     public sending = false;
     public sent = false;
     public isGuest = true;
@@ -28,7 +31,7 @@ export class HelpDeskComponent implements OnInit {
         private formBuilder: FormBuilder,
         private authService: AuthService,
         private cacheService: CacheService,
-        private callService: CallService,
+        public callService: CallService,
         private helpdeskService: HelpdeskService,
         private apiMessageService: ApiMessageService
     ) {}
@@ -40,7 +43,7 @@ export class HelpDeskComponent implements OnInit {
             email: ['', [Validators.required, Validators.email]],
             confirmEmail: ['', [Validators.required, Validators.email]],
             phoneNumber: [''],
-            callType: ['', Validators.required],
+            callType: [''],
             callId: ['', Validators.required],
             problemType: ['', Validators.required],
             subject: ['', Validators.required],
@@ -71,21 +74,8 @@ export class HelpDeskComponent implements OnInit {
 
     onChangeCallType() {
         const type: string = this.form.value.callType;
-        this.form.patchValue({ callId: '' });
-        this.calls = [];
-        if (!type) {
-            return;
-        }
-        this.loadingCalls = true;
-        this.callService.getAll({
-            page: 0,
-            offset: 100,
-            filterType: 'all',
-            type: type.substring(2)
-        }).subscribe(calls => {
-            this.calls = calls;
-            this.loadingCalls = false;
-        }, () => this.loadingCalls = false);
+        this.form.get('callId').reset('');
+        this.callParams = type ? { type: type.substring(2) } : {};
     }
 
     onFileChange(event: any) {

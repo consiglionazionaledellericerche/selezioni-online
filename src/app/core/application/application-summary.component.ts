@@ -175,7 +175,7 @@ export class ApplicationSummaryComponent implements OnInit, OnChanges, OnDestroy
   }
 
   badgeClass(state: ApplicationState): string {
-    return state.isProvvisoria() ? 'bg-warning text-dark' : state.isEsclusa() ? 'bg-danger' : 'bg-success';
+    return state.isProvvisoria() ? 'bg-warning text-white' : state.isEsclusa() ? 'bg-danger' : 'bg-success';
   }
 
   ngOnDestroy(): void {
