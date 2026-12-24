@@ -14,7 +14,7 @@ import { ManageCallService } from '../manage-call.service';
   template: `
     @for (p of items; track $index) {
       <div class="prorogation" [class.compact]="compact">
-        <span class="badge rounded-pill" [class]="isJudgment(p) ? 'bg-secondary' : 'bg-warning text-dark'">
+        <span class="badge rounded-pill" [class]="isJudgment(p) ? 'bg-secondary' : 'bg-warning text-white'">
           {{ (isJudgment(p) ? 'layout.prorogation_judgment' : 'layout.prorogation') | translate }}
         </span>
         <span class="ms-1">{{ 'layout.prorogation_deadline' | translate }}

@@ -365,7 +365,7 @@ export class FrontOfficeAdminComponent implements OnInit, OnDestroy {
     }
 
     badge(item: any): string {
-        return ({ 'notice.states.visible': 'bg-success', 'notice.states.active': 'bg-success', 'notice.states.scheduled': 'bg-warning text-dark' } as any)[this.state(item)] || 'bg-secondary';
+        return ({ 'notice.states.visible': 'bg-success', 'notice.states.active': 'bg-success', 'notice.states.scheduled': 'bg-warning text-white' } as any)[this.state(item)] || 'bg-secondary';
     }
 
     private buildForm(value: any): void {

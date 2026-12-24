@@ -185,7 +185,7 @@ export class ListItemCallComponent {
   }
 
   public statusClass(): string {
-    return { open: 'bg-success', expiring: 'bg-warning text-dark', closed: 'bg-secondary' }[this.status()];
+    return { open: 'bg-success', expiring: 'bg-warning text-white', closed: 'bg-secondary' }[this.status()];
   }
 
   /** Giorni di calendario alla scadenza (0 = oggi, 1 = domani). */

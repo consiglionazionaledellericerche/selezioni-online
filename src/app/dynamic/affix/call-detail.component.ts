@@ -174,7 +174,7 @@ import { Sede } from '../../common/model/sede.model';
                 formControlName="jconon_call:data_inizio_invio_domande"></app-control-datepicker>
               <div class="effective-date" *ngIf="data.data_inizio_invio_domande">
                 {{ 'call_manage.dates.effective' | translate }} <strong>{{ data.data_inizio_invio_domande | date:'dd/MM/yyyy HH:mm' }}</strong>
-                <span *ngIf="changed(data.data_inizio_invio_domande_initial, data.data_inizio_invio_domande)" class="badge rounded-pill bg-warning text-dark ms-1">{{ 'call_manage.dates.extended' | translate }}</span>
+                <span *ngIf="changed(data.data_inizio_invio_domande_initial, data.data_inizio_invio_domande)" class="badge rounded-pill bg-warning text-white ms-1">{{ 'call_manage.dates.extended' | translate }}</span>
               </div>
             </div>
             <div class="form-group col-md-6">
@@ -182,7 +182,7 @@ import { Sede } from '../../common/model/sede.model';
                 formControlName="jconon_call:data_fine_invio_domande"></app-control-datepicker>
               <div class="effective-date" *ngIf="data.data_fine_invio_domande">
                 {{ 'call_manage.dates.effective' | translate }} <strong>{{ data.data_fine_invio_domande | date:'dd/MM/yyyy HH:mm' }}</strong>
-                <span *ngIf="changed(data.data_fine_invio_domande_initial, data.data_fine_invio_domande)" class="badge rounded-pill bg-warning text-dark ms-1">{{ 'call_manage.dates.extended' | translate }}</span>
+                <span *ngIf="changed(data.data_fine_invio_domande_initial, data.data_fine_invio_domande)" class="badge rounded-pill bg-warning text-white ms-1">{{ 'call_manage.dates.extended' | translate }}</span>
               </div>
             </div>
           </div>

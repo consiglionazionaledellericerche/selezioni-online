@@ -433,7 +433,7 @@ export class CallDetailPageComponent implements OnInit {
   }
 
   public statusClass(): string {
-    return { open: 'bg-success', expiring: 'bg-warning text-dark', closed: 'bg-secondary' }[this.status()];
+    return { open: 'bg-success', expiring: 'bg-warning text-white', closed: 'bg-secondary' }[this.status()];
   }
 
   public newApplication(): void {

@@ -249,7 +249,7 @@ export class UserPanelComponent implements OnChanges, OnDestroy {
   }
 
   badge(state: ApplicationState): string {
-    return state.isEsclusa() ? 'bg-danger' : state.isProvvisoria() ? 'bg-warning text-dark' : 'bg-success';
+    return state.isEsclusa() ? 'bg-danger' : state.isProvvisoria() ? 'bg-warning text-white' : 'bg-success';
   }
 
   ngOnDestroy(): void {

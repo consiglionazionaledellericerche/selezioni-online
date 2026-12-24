@@ -65,7 +65,7 @@ interface CandidateItem {
                   <input type="checkbox" class="form-check-input mt-0" [checked]="selected.has(item.id)" (change)="toggle(item.id)">
                   <span class="me-auto">{{ item.label }}</span>
                   <span *ngIf="item.esclusione" class="badge bg-danger">{{ 'application.esclusione.' + item.esclusione | translate }}</span>
-                  <span *ngIf="item.stato === 'P'" class="badge bg-warning text-dark">{{ 'application.state.P' | translate }}</span>
+                  <span *ngIf="item.stato === 'P'" class="badge bg-warning text-white">{{ 'application.state.P' | translate }}</span>
                   <span *ngIf="item.totale !== null" class="small text-success fw-semibold">{{ item.totale }}</span>
                 </label>
               </li>
